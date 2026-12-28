@@ -260,6 +260,8 @@ public partial class MainWindow : Window
 
         try
         {
+            if (!_controller.HapticsAvailable)
+                throw new InvalidOperationException("Windows не обнаружил аудиоустройство Wireless Controller. Проверь, что DualSense подключён по USB и его аудиоустройство доступно в Windows.");
             var path = HapticToneGenerator.Create(melody);
             _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
             _controller.SetSpeakerVolume(100);
