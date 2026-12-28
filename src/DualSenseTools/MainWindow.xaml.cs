@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     private string? _activeTransport;
     private TriggerType.TriggerModes _activeTriggerMode = TriggerType.TriggerModes.Off;
     private int[] _activeTriggerValues = new int[7];
+    private byte _lightbarR;
+    private byte _lightbarG;
+    private byte _lightbarB;
 
     public MainWindow()
     {
@@ -168,17 +171,50 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void Rumble_Click(object sender, RoutedEventArgs e)
+    private void MotorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (LeftMotorValue is not null) LeftMotorValue.Text = $"{(int)LeftMotorSlider.Value} / 255";
+        if (RightMotorValue is not null) RightMotorValue.Text = $"{(int)RightMotorSlider.Value} / 255";
+    }
+
+    private void StartLeftMotor_Click(object sender, RoutedEventArgs e)
     {
         if (!EnsureConnected()) return;
         try
         {
             _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
-            _controller.SetStandardRumble(190, 255);
+            _controller.SetStandardRumble((byte)LeftMotorSlider.Value, 0);
             _rumbleTimer.Stop(); _rumbleTimer.Start();
-            FeedbackText.Text = "Вибрация запущена.";
+            FeedbackText.Text = $"Левый мотор запущен. Сила: {(int)LeftMotorSlider.Value}/255.";
         }
-        catch (Exception ex) { FeedbackText.Text = "Не удалось запустить вибрацию: " + ex.Message; }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось запустить левый мотор: " + ex.Message; }
+    }
+
+    private void StartRightMotor_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        try
+        {
+            _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+            _controller.SetStandardRumble(0, (byte)RightMotorSlider.Value);
+            _rumbleTimer.Stop(); _rumbleTimer.Start();
+            FeedbackText.Text = $"Правый мотор запущен. Сила: {(int)RightMotorSlider.Value}/255.";
+        }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось запустить правый мотор: " + ex.Message; }
+    }
+
+    private void StopLeftMotor_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controller?.Working != true) return;
+        try { _controller.SetStandardRumble(0, _controller.RightRotor); FeedbackText.Text = "Левый мотор остановлен."; }
+        catch (Exception ex) { FeedbackText.Text = ex.Message; }
+    }
+
+    private void StopRightMotor_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controller?.Working != true) return;
+        try { _controller.SetStandardRumble(_controller.LeftRotor, 0); FeedbackText.Text = "Правый мотор остановлен."; }
+        catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
 
     private void StopRumble_Click(object sender, RoutedEventArgs e) => StopRumble();
@@ -186,7 +222,7 @@ public partial class MainWindow : Window
     {
         _rumbleTimer.Stop();
         if (_controller?.Working == true)
-            try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Вибрация остановлена."; }
+            try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Оба мотора остановлены."; }
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
 
@@ -245,6 +281,9 @@ public partial class MainWindow : Window
         if (!EnsureConnected()) return;
         try
         {
+            _lightbarR = r;
+            _lightbarG = g;
+            _lightbarB = b;
             _controller!.SetLightbar(r, g, b);
             // The library drops the Bluetooth lightbar-valid flag after its first report.
             // Re-arm it so the next HID output report includes the lightbar update bit.
@@ -316,7 +355,7 @@ public partial class MainWindow : Window
             DisconnectController();
             try
             {
-                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody, triggerMode, triggerValues));
+                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody, triggerMode, triggerValues, _lightbarR, _lightbarG, _lightbarB));
                 FeedbackText.Text = "Bluetooth-мелодия отправлена. Если звук не появился, сообщи об этом.";
             }
             catch (Exception ex)
@@ -344,14 +383,25 @@ public partial class MainWindow : Window
 
     private void SelectMp3_Click(object sender, RoutedEventArgs e)
     {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выбери MP3-файл",
+            Filter = "Аудиофайлы MP3 (*.mp3)|*.mp3|Все файлы (*.*)|*.*",
+            FilterIndex = 1,
+            DefaultExt = ".mp3",
+            AddExtension = true,
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
         if (!EnsureConnected()) return;
         if (_controller!.ConnectionType != ConnectionType.USB)
         {
-            FeedbackText.Text = "MP3 и HD-вибрация поддерживаются только по USB.";
+            FeedbackText.Text = "Файл выбран, но воспроизведение MP3 с HD-вибрацией доступно только при подключении DualSense по USB.";
             return;
         }
-        var dialog = new OpenFileDialog { Title = "Выбери MP3-файл", Filter = "Аудиофайлы MP3 (*.mp3)|*.mp3", CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
+
         try
         {
             var wavPath = HapticToneGenerator.ConvertMp3ToHapticWav(dialog.FileName);
