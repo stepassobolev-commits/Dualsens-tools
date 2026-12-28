@@ -228,23 +228,19 @@ public partial class MainWindow : Window
         StopRumble();
         if (_controller!.ConnectionType == ConnectionType.BT)
         {
-            _scanTimer.Stop();
-            FeedbackText.Text = "Подготавливаем Bluetooth-аудиоканал. Контроллер на время мелодии переподключится.";
-            StopRumble();
-            DisconnectController();
+            FeedbackText.Text = "Играет мелодия через динамик и вибромоторы DualSense (Bluetooth).";
             try
             {
-                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody));
-                FeedbackText.Text = "Bluetooth-аудиопакеты отправлены. Если звук не появился, сообщи об этом — этот режим пока экспериментальный.";
+                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(
+                    melody,
+                    level => _controller?.SetStandardRumble(level, level)));
+                StopRumble();
+                FeedbackText.Text = "Мелодия завершена: звук через динамик, вибрационные акценты синхронно с нотами.";
             }
             catch (Exception ex)
             {
-                FeedbackText.Text = "Не удалось воспроизвести мелодию по Bluetooth: " + ex.Message;
-            }
-            finally
-            {
-                await RefreshDevicesAsync();
-                _scanTimer.Start();
+                StopRumble();
+                FeedbackText.Text = "Не удалось воспроизвести Bluetooth-мелодию: " + ex.Message;
             }
             return;
         }
