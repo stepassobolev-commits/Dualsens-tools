@@ -18,7 +18,6 @@ try {
   Start-Process -FilePath $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS','/RESTARTAPPLICATIONS' -Wait
   if (Test-Path $App) { Start-Process -FilePath $App }
 } finally {
-  Remove-Item -LiteralPath $Setup -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
 }
 """;
