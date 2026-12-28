@@ -6,7 +6,8 @@ namespace Wujek_Dualsense_API
     public class HapticFeedback : IDisposable
     {
         private MMDevice device;
-        private WasapiOut hapticStream;
+        private WasapiOut? hapticStream;
+        public bool IsAvailable => hapticStream != null;
         public BufferedWaveProvider bufferedWaveProvider = new BufferedWaveProvider(new WaveFormat(48000, 32, 2));
         public float speakerPlaybackVolume = 1;
         public float leftActuatorVolume = 1;
@@ -64,6 +65,8 @@ namespace Wujek_Dualsense_API
             leftActuatorVolume = left;
             rightActuatorVolume = right;
 
+            if (hapticStream == null) throw new InvalidOperationException("Windows audio endpoint Wireless Controller is not available.");
+
             try
             {
                 hapticStream.AudioStreamVolume.SetChannelVolume(0, speakerPlaybackVolume);
@@ -78,7 +81,8 @@ namespace Wujek_Dualsense_API
 
         public void Dispose()
         {
-            hapticStream.Dispose();
+            hapticStream?.Dispose();
+            hapticStream = null;
             bufferedWaveProvider.ClearBuffer();
         }
     }
