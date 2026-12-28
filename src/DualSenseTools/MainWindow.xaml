@@ -57,16 +57,16 @@
     <StackPanel Grid.Column="1" Margin="9,0,0,0">
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="АДАПТИВНЫЕ ТРИГГЕРЫ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Игровые профили L2 / R2" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Профили отправляют разные режимы сопротивления и импульсов на оба курка. Кнопка «Пулемёт» включает сильную пульсирующую виброотдачу; повторное нажатие выключает её." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Профили меняют только работу адаптивных курков L2 и R2. Пулемёт использует быстрые механические импульсы курка — вибромоторы корпуса не включаются." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
-       <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Лук — натяжение" Click="Bow_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Пулемёт" Click="MachineGun_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Пистолет" Click="Pistol_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Дробовик" Click="Shotgun_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="ResistanceButton" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="PulseButton" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="BowButton" Content="Лук — натяжение" Click="Bow_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="MachineGunButton" Content="Пулемёт" Click="MachineGun_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="PistolButton" Content="Пистолет" Click="Pistol_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="ShotgunButton" Content="Дробовик" Click="Shotgun_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="HeavyButton" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" x:Name="TriggerOffButton" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
       </WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
