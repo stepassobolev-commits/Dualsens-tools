@@ -408,22 +408,22 @@ namespace Wujek_Dualsense_API
                 outReport[12] = (byte)microphoneStatus;
 
                 // Adaptive trigger payloads.
-                outReport[13] = (byte)RightTriggerMode;
-                outReport[14] = (byte)RightTriggerForces[0];
-                outReport[15] = (byte)RightTriggerForces[1];
-                outReport[16] = (byte)RightTriggerForces[2];
-                outReport[17] = (byte)RightTriggerForces[3];
-                outReport[18] = (byte)RightTriggerForces[4];
-                outReport[19] = (byte)RightTriggerForces[5];
-                outReport[22] = (byte)RightTriggerForces[6];
-                outReport[24] = (byte)LeftTriggerMode;
-                outReport[25] = (byte)LeftTriggerForces[0];
-                outReport[26] = (byte)LeftTriggerForces[1];
-                outReport[27] = (byte)LeftTriggerForces[2];
-                outReport[28] = (byte)LeftTriggerForces[3];
-                outReport[29] = (byte)LeftTriggerForces[4];
-                outReport[30] = (byte)LeftTriggerForces[5];
-                outReport[33] = (byte)LeftTriggerForces[6];
+                outReport[14] = (byte)RightTriggerMode;
+                outReport[15] = (byte)RightTriggerForces[0];
+                outReport[16] = (byte)RightTriggerForces[1];
+                outReport[17] = (byte)RightTriggerForces[2];
+                outReport[18] = (byte)RightTriggerForces[3];
+                outReport[19] = (byte)RightTriggerForces[4];
+                outReport[20] = (byte)RightTriggerForces[5];
+                outReport[23] = (byte)RightTriggerForces[6];
+                outReport[25] = (byte)LeftTriggerMode;
+                outReport[26] = (byte)LeftTriggerForces[0];
+                outReport[27] = (byte)LeftTriggerForces[1];
+                outReport[28] = (byte)LeftTriggerForces[2];
+                outReport[29] = (byte)LeftTriggerForces[3];
+                outReport[30] = (byte)LeftTriggerForces[4];
+                outReport[31] = (byte)LeftTriggerForces[5];
+                outReport[34] = (byte)LeftTriggerForces[6];
 
                 // Lightbar setup, brightness, player indicator and RGB.
                 outReport[41] = 0x02;
