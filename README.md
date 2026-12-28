@@ -2,7 +2,7 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.4.0 (development)
+## Version 0.4.2 (development)
 
 - Based on the working 0.3.0 controller connection and HID command path.
 - Existing USB/Bluetooth connection, standard rumble, trigger profiles, lightbar and microphone LED controls retained.
