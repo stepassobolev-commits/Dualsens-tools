@@ -281,7 +281,6 @@ public partial class MainWindow : Window
 
     private void DisconnectController()
     {
-        _machineGunRecoilTimer.Stop();
         try { _controller?.Dispose(); } catch { }
         _controller = null;
     }
