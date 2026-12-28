@@ -188,8 +188,7 @@ public partial class MainWindow : Window
         {
             _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
             _controller.SetStandardRumble((byte)LeftMotorSlider.Value, 0);
-            _rumbleTimer.Stop(); _rumbleTimer.Start();
-            FeedbackText.Text = $"Левый мотор запущен. Сила: {(int)LeftMotorSlider.Value}/255.";
+            FeedbackText.Text = $"Левый мотор запущен. Сила: {(int)LeftMotorSlider.Value}/255. Нажми «Остановить левый», чтобы выключить его.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось запустить левый мотор: " + ex.Message; }
     }
@@ -201,8 +200,7 @@ public partial class MainWindow : Window
         {
             _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
             _controller.SetStandardRumble(0, (byte)RightMotorSlider.Value);
-            _rumbleTimer.Stop(); _rumbleTimer.Start();
-            FeedbackText.Text = $"Правый мотор запущен. Сила: {(int)RightMotorSlider.Value}/255.";
+            FeedbackText.Text = $"Правый мотор запущен. Сила: {(int)RightMotorSlider.Value}/255. Нажми «Остановить правый», чтобы выключить его.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось запустить правый мотор: " + ex.Message; }
     }
