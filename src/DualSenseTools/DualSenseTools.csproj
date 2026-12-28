@@ -7,21 +7,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DualSenseTools</AssemblyName>
     <RootNamespace>DualSenseTools</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.5.1</Version>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="..\..\assets\app.ico" Link="app.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\DualSenseApi\DualSenseApi.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
+    <PackageReference Include="Wujek_Dualsense_API" Version="1.6.3" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="HidApi.Net" Version="1.2.0" />
     <PackageReference Include="hidapi-VC.Redist" Version="0.15.0" />
     <PackageReference Include="OpusSharp" Version="1.6.1" />
-
   </ItemGroup>
 </Project>

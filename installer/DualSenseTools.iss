@@ -1,5 +1,5 @@
 #define MyAppName "DualSense tools"
-#define MyAppVersion "0.4.1"
+#define MyAppVersion "0.5.1"
 #define MyAppPublisher "DualSense tools"
 #define MyAppExeName "DualSenseTools.exe"
 
@@ -19,6 +19,8 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=admin
+CloseApplications=yes
+RestartApplications=no
 
 [Files]
 Source: "..\publish\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

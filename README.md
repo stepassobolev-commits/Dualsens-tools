@@ -2,25 +2,23 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.4.1 (development)
+## Version 0.5.1
 
-- HID discovery and automatic connection over USB/Bluetooth.
-- Standard rumble test at maximum motor strength.
-- Machine-gun profile uses adaptive-trigger pulses only; controller vibration motors remain off.
-- Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
-- Corrected Bluetooth CRC32 calculation and adaptive-trigger payload offsets in the 0x31 output report.
-- USB melodies and microphone LED control retained.
-- Bluetooth melodies now send synchronized vibration accents while preserving the selected trigger profile. This direct Opus/HID transport still requires physical-device testing.
+- Builds on the installed 0.5.0 release.
+- Adds custom lightbar RGB input using HEX values (for example `36A2FF`) in addition to the preset colors.
+- Adds a process-priority mode that gives the application more CPU scheduling priority while it is running.
+- Important: Windows process priority does not provide exclusive HID access and cannot prevent Steam, DSX, or another controller utility from sending commands to the same controller.
+- Bluetooth audio/haptics requires a separate Opus/HID streaming transport; the current USB audio API cannot provide it. This is being handled as a dedicated implementation rather than pretending USB playback works wirelessly.
 
-## Audio limitation
+## Retained legacy capabilities
 
-The current USB haptics implementation requires the Windows Wireless Controller audio endpoint. Bluetooth playback is sent through a separate HID/Opus path. It is experimental and needs confirmation on the actual controller.
+The repository retains the earlier Bluetooth HID/Opus transport and the local DualSense API source project, including its license. Bluetooth speaker output is experimental and must be validated on physical hardware. The USB HD-audio/haptics path and MP3 conversion require the Windows Wireless Controller audio endpoint.
 
 ## Build
 
-GitHub Actions restores the projects, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
+GitHub Actions restores the NuGet dependencies, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
 
 
-## Third-party code
+## Historical versions
 
-The locally bundled Wujek Dualsense API source is distributed under GPL-3.0; see `src/DualSenseApi/LICENSE.txt`. Third-party NuGet packages retain their own licenses.
+The complete source history for versions 0.2.0, 0.3.0, 0.4.x, 0.5.0 and 0.5.1 is retained in the Git history and version tags.
