@@ -39,6 +39,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var savedPalette = ControllerPalettes.LoadSelected();
+        ControllerColorSelector.SelectedItem = ControllerColorSelector.Items
+            .OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals(i.Tag?.ToString(), savedPalette, StringComparison.OrdinalIgnoreCase))
+            ?? ControllerColorSelector.Items[0] as ComboBoxItem;
+        ApplyControllerPalette(ControllerPalettes.Get(savedPalette));
         ApplyPriorityMode(true);
         _scanTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
@@ -609,27 +614,48 @@ public partial class MainWindow : Window
         playMethod.Invoke(_controller, arguments);
     }
 
-    private void ThemeSelector_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void ControllerColorSelector_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (!IsLoaded || ThemeSelector.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
-        var theme = item.Tag?.ToString() ?? "blue";
-        var palette = theme switch
-        {
-            "purple" => ("#FF171020", "#FF24182F", "#FFB58BFF"),
-            "green" => ("#FF0B1512", "#FF14251E", "#FF78D6A4"),
-            "red" => ("#FF180E12", "#FF29161D", "#FFFF8C9C"),
-            _ => ("#FF090D16", "#FF121A2A", "#FF6D9BFF")
-        };
-        Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item1));
-        var cardStyle = Resources["Card"] as Style;
+        if (!IsLoaded || ControllerColorSelector.SelectedItem is not ComboBoxItem item) return;
+        var id = item.Tag?.ToString() ?? "classic";
+        ControllerPalettes.SaveSelected(id);
+        ApplyControllerPalette(ControllerPalettes.Get(id));
+        if (FeedbackText is not null) FeedbackText.Text = $"Выбрана расцветка DualSense: {item.Content}. Модель и интерфейс обновлены.";
+    }
+
+    private void ApplyControllerPalette(ControllerPalette palette)
+    {
+        var background = Darken(palette.Center, 0.58);
+        var card = Darken(palette.Center, 0.34);
+        Background = new SolidColorBrush(background);
         foreach (var border in FindVisualBorders(this))
         {
-            if (cardStyle is not null && ReferenceEquals(border.Style, cardStyle))
-                border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item2));
+            if (border.Name is "InputL1" or "InputL2" or "InputL3" or "InputUp" or "InputDown" or "InputLeft" or "InputRight"
+                or "InputShare" or "InputOptions" or "InputPS" or "InputTouch" or "InputMic" or "InputR1" or "InputR2" or "InputR3"
+                or "InputTriangle" or "InputCircle" or "InputCross" or "InputSquare")
+                continue;
+            if (ReferenceEquals(border.Style, Resources["Card"]))
+            {
+                border.Background = new SolidColorBrush(card);
+                border.BorderBrush = new SolidColorBrush(Darken(palette.Accent, 0.45));
+            }
         }
-        ThemeSelector.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item3));
-        FeedbackText.Text = "Цветовая тема интерфейса изменена.";
+        var accentBrush = new SolidColorBrush(palette.Accent);
+        ControllerColorSelector.BorderBrush = accentBrush;
+        foreach (var button in FindVisualButtons(this))
+            if (button.Tag?.ToString() == "NeedsController")
+                button.BorderBrush = new SolidColorBrush(Darken(palette.Accent, 0.25));
+
+        MainControllerModel?.ApplyPalette(palette);
+        MiniGameControllerModel?.ApplyPalette(palette);
+        TestControllerModel?.ApplyPalette(palette);
     }
+
+    private static Color Darken(Color color, double amount) => Color.FromRgb(
+        (byte)Math.Clamp(color.R * (1 - amount), 0, 255),
+        (byte)Math.Clamp(color.G * (1 - amount), 0, 255),
+        (byte)Math.Clamp(color.B * (1 - amount), 0, 255));
+
 
     private static IEnumerable<Border> FindVisualBorders(DependencyObject parent)
     {
