@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using HidApi;
 using OpusSharp.Core;
 using OpusSharp.Core.Extensions;
+using Wujek_Dualsense_API;
 
 namespace DualSenseTools;
 
@@ -23,7 +24,7 @@ internal static class BluetoothAudioPlayer
     private const int StateReportLength = 142;
     private const double ReportPeriodMs = 21.333333;
 
-    public static void PlayMelody(string melody, Action<byte>? setRumble = null)
+    public static void PlayMelody(string melody, TriggerType.TriggerModes triggerMode, int[] triggerValues)
     {
         using var device = new Device(VendorId, ProductId);
         using var encoder = new OpusEncoder(
@@ -66,7 +67,8 @@ internal static class BluetoothAudioPlayer
                 Array.Copy(samples, sourceOffset, reportSamples, 0, available);
 
             double elapsedSeconds = reportIndex * ReportPeriodMs / 1000.0;
-            setRumble?.Invoke(GetRumbleLevel(melody, elapsedSeconds));
+            byte rumble = GetRumbleLevel(melody, elapsedSeconds);
+            device.Write(BuildRumbleReport(rumble, triggerMode, triggerValues, ref sequence));
             device.Write(BuildAudioReport(encoder, reportSamples, ref sequence, ref packetCounter));
 
             long targetTicks = (long)((reportIndex + 1) * ReportPeriodMs * Stopwatch.Frequency / 1000.0);
@@ -74,7 +76,7 @@ internal static class BluetoothAudioPlayer
                 Thread.SpinWait(64);
         }
 
-        setRumble?.Invoke(0);
+        device.Write(BuildRumbleReport(0, triggerMode, triggerValues, ref sequence));
         for (int i = 0; i < 8; i++)
         {
             device.Write(BuildAudioReport(encoder, silence, ref sequence, ref packetCounter));
@@ -143,6 +145,32 @@ internal static class BluetoothAudioPlayer
 
             Array.Copy(encoded, 0, report, packet == 0 ? 142 : 342, OpusPacketBytes);
         }
+
+        FillSonyCrc(report);
+        return report;
+    }
+
+    private static byte[] BuildRumbleReport(byte rumble, TriggerType.TriggerModes triggerMode, int[] triggerValues, ref byte sequence)
+    {
+        if (triggerValues is null || triggerValues.Length < 7)
+            throw new ArgumentException("Seven trigger values are required.", nameof(triggerValues));
+
+        var report = new byte[78];
+        report[0] = 0x31;
+        report[1] = NextSequenceByte(ref sequence);
+        report[2] = 0x10;
+        report[3] = rumble == 0 ? (byte)0x00 : (byte)0x03;
+        report[4] = 0x03; // keep mic LED and power-save controls valid; leave lightbar untouched
+        report[5] = rumble;
+        report[6] = rumble;
+
+        // Adaptive trigger bytes in the Bluetooth report are shifted by the 3-byte BT header.
+        report[14] = (byte)triggerMode;
+        for (int i = 0; i < 6; i++) report[15 + i] = (byte)Math.Clamp(triggerValues[i], 0, 255);
+        report[23] = (byte)Math.Clamp(triggerValues[6], 0, 255);
+        report[25] = (byte)triggerMode;
+        for (int i = 0; i < 6; i++) report[26 + i] = (byte)Math.Clamp(triggerValues[i], 0, 255);
+        report[34] = (byte)Math.Clamp(triggerValues[6], 0, 255);
 
         FillSonyCrc(report);
         return report;
