@@ -65,7 +65,7 @@ public sealed class DualSenseModelView : UserControl
     private readonly List<GeometryModel3D> _faceButtons = new();
     private readonly List<GeometryModel3D> _dpad = new();
     private GeometryModel3D? _leftStickCap, _rightStickCap, _leftShoulder, _rightShoulder;
-    private Material? _activeMaterial, _inactiveMaterial;
+    private Material? _activeMaterial, _inactiveMaterial, _shellMaterial;
 
     public DualSenseModelView()
     {
@@ -100,6 +100,7 @@ public sealed class DualSenseModelView : UserControl
         var stick = Material(palette.Stick);
         _activeMaterial = Material(palette.Accent);
         _inactiveMaterial = Material(palette.Buttons);
+        _shellMaterial = shell;
         _faceButtons.Clear(); _dpad.Clear();
 
         AddSphere(root, new Point3D(0, -0.02, 0), new Vector3D(1.48, .55, .28), shell);
@@ -197,7 +198,7 @@ public sealed class DualSenseModelView : UserControl
         foreach (var part in _dpad) part.Material = dpadActive ? _activeMaterial : _inactiveMaterial;
         if (_leftStickCap is not null) _leftStickCap.Material = state.L3 ? _activeMaterial : _inactiveMaterial;
         if (_rightStickCap is not null) _rightStickCap.Material = state.R3 ? _activeMaterial : _inactiveMaterial;
-        if (_leftShoulder is not null) _leftShoulder.Material = state.L1 || state.L2 > 20 ? _activeMaterial : Material(_palette.Shell);
+        if (_leftShoulder is not null) _leftShoulder.Material = state.L1 || state.L2 > 20 ? _activeMaterial : _shellMaterial!;
         if (_rightShoulder is not null) _rightShoulder.Material = state.R1 || state.R2 > 20 ? _activeMaterial : Material(_palette.Shell);
     }
 
