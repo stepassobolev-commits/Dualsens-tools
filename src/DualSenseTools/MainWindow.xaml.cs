@@ -1,5 +1,8 @@
 using System.Reflection;
 using System.Diagnostics;
+using Microsoft.Win32;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -196,6 +199,18 @@ public partial class MainWindow : Window
     private void Heavy_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 210, 210, 210, 210, 210, 210 }, "Тяжёлый спуск: сильное сопротивление.");
 
+    private void TriggerSoft_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 85, 0, 0, 0, 0, 0 }, "Мягкое сопротивление.");
+
+    private void TriggerStrong_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 245, 0, 0, 0, 0, 0 }, "Максимальное сопротивление.");
+
+    private void TriggerSpring_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 45, 80, 115, 150, 185, 220 }, "Пружина: плавное нарастание сопротивления.");
+
+    private void TriggerDoublePulse_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 35, 205, 0, 255, 255, 0, 0 }, "Двойной сильный импульс.");
+
     private void TriggerOff_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Off, new int[7], "Адаптивные триггеры сброшены.");
 
@@ -222,6 +237,11 @@ public partial class MainWindow : Window
     private void Cyan_Click(object sender, RoutedEventArgs e) => SetLight(0, 210, 230, "бирюзовый");
     private void Orange_Click(object sender, RoutedEventArgs e) => SetLight(255, 125, 20, "оранжевый");
 
+    private void Pink_Click(object sender, RoutedEventArgs e) => SetLight(255, 65, 170, "розовый");
+    private void Yellow_Click(object sender, RoutedEventArgs e) => SetLight(255, 210, 35, "жёлтый");
+    private void Lime_Click(object sender, RoutedEventArgs e) => SetLight(145, 255, 35, "лаймовый");
+    private void WarmWhite_Click(object sender, RoutedEventArgs e) => SetLight(255, 185, 125, "тёплый белый");
+
     private void MicOn_Click(object sender, RoutedEventArgs e)
     {
         if (!EnsureConnected()) return;
@@ -240,40 +260,82 @@ public partial class MainWindow : Window
         if (!EnsureConnected()) return;
         if (_controller!.ConnectionType != ConnectionType.USB)
         {
-            FeedbackText.Text = "Музыка через динамик и HD-вибрация этой библиотекой поддерживаются только по USB. Подключи DualSense кабелем.";
+            FeedbackText.Text = "HD-аудио и воспроизведение мелодий поддерживаются только по USB. Подключи DualSense кабелем.";
             return;
         }
         try
         {
             var button = (System.Windows.Controls.Button)sender;
             var melody = button.Content?.ToString() switch { "Аркада" => "arcade", "Сигнал" => "alarm", _ => "chime" };
-            var path = HapticToneGenerator.Create(melody);
-            _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
-            _controller.SetSpeakerVolume(100);
-            // Invoke by reflection because published package versions expose different PlayHaptics signatures.
-            var playMethod = typeof(Dualsense).GetMethods()
-                .FirstOrDefault(m => m.Name == "PlayHaptics" && m.GetParameters().Length == 5);
-            if (playMethod is null)
-                throw new NotSupportedException("В установленной версии библиотеки не найден метод PlayHaptics с пятью параметрами.");
-            var floatIndex = 0;
-            var arguments = playMethod.GetParameters().Select(parameter =>
-            {
-                var type = parameter.ParameterType;
-                if (type == typeof(string)) return (object)path;
-                if (type == typeof(float))
-                {
-                    var values = new[] { 1.0f, 0.65f, 0.65f };
-                    return values[Math.Min(floatIndex++, values.Length - 1)];
-                }
-                if (type == typeof(bool)) return true;
-                if (type == typeof(int)) return 1;
-                if (type == typeof(double)) return 1.0;
-                throw new NotSupportedException("Неизвестный параметр PlayHaptics: " + parameter.Name);
-            }).ToArray();
-            playMethod.Invoke(_controller, arguments);
-            FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense. Для звука Windows должен видеть устройство Wireless Controller.";
+            PlayHapticFile(HapticToneGenerator.Create(melody));
+            FeedbackText.Text = "Мелодия отправлена в динамик и HD-аудиотактильный канал DualSense.";
         }
-        catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести звук: " + ex.Message; }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести мелодию: " + ex.GetBaseException().Message; }
+    }
+
+    private void SelectMp3_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        if (_controller!.ConnectionType != ConnectionType.USB)
+        {
+            FeedbackText.Text = "MP3 и HD-вибрация поддерживаются только по USB.";
+            return;
+        }
+        var dialog = new OpenFileDialog { Title = "Выбери MP3-файл", Filter = "Аудиофайлы MP3 (*.mp3)|*.mp3", CheckFileExists = true };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            var wavPath = HapticToneGenerator.ConvertMp3ToHapticWav(dialog.FileName);
+            PlayHapticFile(wavPath);
+            FeedbackText.Text = "MP3 преобразован и отправлен в аудиоканал DualSense. Длительность зависит от файла.";
+        }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось обработать MP3: " + ex.GetBaseException().Message; }
+    }
+
+    private void PlayHapticFile(string path)
+    {
+        _controller!.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
+        _controller.SetSpeakerVolume(100);
+        var playMethod = typeof(Dualsense).GetMethods().FirstOrDefault(m => m.Name == "PlayHaptics" && m.GetParameters().Length == 5);
+        if (playMethod is null) throw new NotSupportedException("В установленной версии библиотеки не найден метод PlayHaptics.");
+        var floatIndex = 0;
+        var arguments = playMethod.GetParameters().Select(parameter =>
+        {
+            var type = parameter.ParameterType;
+            if (type == typeof(string)) return (object)path;
+            if (type == typeof(float))
+            {
+                var values = new[] { 1.0f, 0.65f, 0.65f };
+                return values[Math.Min(floatIndex++, values.Length - 1)];
+            }
+            if (type == typeof(bool)) return true;
+            if (type == typeof(int)) return 1;
+            if (type == typeof(double)) return 1.0;
+            throw new NotSupportedException("Неизвестный параметр PlayHaptics: " + parameter.Name);
+        }).ToArray();
+        playMethod.Invoke(_controller, arguments);
+    }
+
+    private void ThemeSelector_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || ThemeSelector.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
+        var theme = item.Tag?.ToString() ?? "blue";
+        var palette = theme switch
+        {
+            "purple" => ("#FF171020", "#FF24182F", "#FFB58BFF", "#FF4A326B"),
+            "green" => ("#FF0B1512", "#FF14251E", "#FF78D6A4", "#FF285B43"),
+            "red" => ("#FF180E12", "#FF29161D", "#FFFF8C9C", "#FF713341"),
+            _ => ("#FF090D16", "#FF121A2A", "#FF6D9BFF", "#FF263B62")
+        };
+        Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item1));
+        if (Resources["Card"] is Style card)
+            foreach (var setter in card.Setters.OfType<Setter>())
+                if (setter.Property == Border.BackgroundProperty) setter.Value = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item2));
+        if (Application.Current.Resources[typeof(System.Windows.Controls.Button)] is Style buttons)
+            foreach (var setter in buttons.Setters.OfType<Setter>())
+                if (setter.Property == System.Windows.Controls.Control.BackgroundProperty) setter.Value = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item4));
+        Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF4F6FC"));
+        FeedbackText.Text = "Цветовая тема интерфейса изменена.";
     }
 
     private void DisconnectController()
@@ -288,6 +350,24 @@ public partial class MainWindow : Window
 internal static class HapticToneGenerator
 {
     private const int SampleRate = 48000;
+
+
+    public static string ConvertMp3ToHapticWav(string sourcePath)
+    {
+        if (!File.Exists(sourcePath)) throw new FileNotFoundException("MP3-файл не найден.", sourcePath);
+        var outputPath = Path.Combine(Path.GetTempPath(), "DualSenseTools-MP3-" + Guid.NewGuid().ToString("N") + ".wav");
+        using var reader = new Mp3FileReader(sourcePath);
+        ISampleProvider samples = reader.ToSampleProvider();
+        if (samples.WaveFormat.Channels == 1) samples = new MonoToStereoSampleProvider(samples);
+        if (samples.WaveFormat.Channels != 2) throw new NotSupportedException("Поддерживаются MP3 с одним или двумя каналами.");
+        samples = new WdlResamplingSampleProvider(samples, SampleRate);
+        var format = WaveFormat.CreateIeeeFloatWaveFormat(SampleRate, 2);
+        using var writer = new WaveFileWriter(outputPath, format);
+        var buffer = new float[SampleRate * 2];
+        int read;
+        while ((read = samples.Read(buffer, 0, buffer.Length)) > 0) writer.WriteSamples(buffer, 0, read);
+        return outputPath;
+    }
 
     public static string Create(string melody)
     {
