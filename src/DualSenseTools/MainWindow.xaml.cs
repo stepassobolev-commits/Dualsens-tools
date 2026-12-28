@@ -77,7 +77,7 @@ public partial class MainWindow : Window
         SetInput(InputCross, s.cross); SetInput(InputSquare, s.square);
         LeftStickValue.Text = $"Левый стик: X {s.LX} • Y {s.LY} • L2 {s.L2}";
         RightStickValue.Text = $"Правый стик: X {s.RX} • Y {s.RY} • R2 {s.R2}";
-        SensorValue.Text = $"Гироскоп: X {s.gyro.Pitch} • Y {s.gyro.Yaw} • Z {s.gyro.Roll}\nАкселерометр: X {s.accelerometer.X} • Y {s.accelerometer.Y} • Z {s.accelerometer.Z}";
+        SensorValue.Text = $"Гироскоп: X {ReadAxis(s.gyro, "X", "Pitch")} • Y {ReadAxis(s.gyro, "Y", "Yaw")} • Z {ReadAxis(s.gyro, "Z", "Roll")}\nАкселерометр: X {s.accelerometer.X} • Y {s.accelerometer.Y} • Z {s.accelerometer.Z}";
         InputTestStatus.Text = "Получение данных от DualSense активно.";
 
         if (_gameRunning)
@@ -91,6 +91,18 @@ public partial class MainWindow : Window
             if (pressed && !_previousR2) ShootAtTarget();
             _previousR2 = pressed;
         }
+    }
+
+    private static string ReadAxis(object sensor, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var property = sensor.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase);
+            if (property is not null) return Convert.ToString(property.GetValue(sensor), System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+            var field = sensor.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase);
+            if (field is not null) return Convert.ToString(field.GetValue(sensor), System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+        }
+        return "н/д";
     }
 
     private static void SetInput(Border indicator, bool active)
