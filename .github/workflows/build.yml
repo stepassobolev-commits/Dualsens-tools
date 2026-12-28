@@ -39,14 +39,14 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.0
-          name: DualSense tools 0.4.0
+          tag_name: v0.4.1
+          name: DualSense tools 0.4.1
           body: |
-            Версия 0.4.0 для Windows 10/11 x64.
+            Версия 0.4.1 для Windows 10/11 x64.
 
             Исправлены поля USB/Bluetooth HID output report и флаги управления световой панелью RGB. Профиль пулемёта использует только адаптивные триггеры и не включает моторы вибрации. Добавлена подсветка выбранного профиля и защита от ошибок при переключении режимов.
 
-            Добавлен экспериментальный Bluetooth-аудиоканал с Opus-пакетами для мелодий. Он требует проверки на физическом DualSense и может зависеть от прошивки/драйвера контроллера.
-          files: publish/DualSense-tools-Setup-0.4.0.exe
+            Исправлены Bluetooth CRC32 и смещения адаптивных триггеров по структуре отчёта DualSense. Добавлены вибрационные акценты синхронно с Bluetooth-мелодиями; выбранный профиль триггеров восстанавливается после воспроизведения. USB HID-подключение теперь выбирает поддерживаемый интерфейс и показывает точную ошибку открытия.
+          files: publish/DualSense-tools-Setup-0.4.1.exe
           fail_on_unmatched_files: true
           make_latest: true
