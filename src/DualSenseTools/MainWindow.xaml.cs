@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     private Dualsense? _controller;
     private bool _refreshing;
     private string? _activeTransport;
+    private TriggerType.TriggerModes _activeTriggerMode = TriggerType.TriggerModes.Off;
+    private int[] _activeTriggerValues = new int[7];
 
     public MainWindow()
     {
@@ -195,6 +197,8 @@ public partial class MainWindow : Window
         {
             _controller!.SetLeftTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
             _controller.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            _activeTriggerMode = mode;
+            _activeTriggerValues = values.ToArray();
             FeedbackText.Text = description + " Отправлено на L2 и R2.";
         }
         catch (Exception ex) { FeedbackText.Text = "Ошибка триггеров: " + ex.Message; }
@@ -306,18 +310,18 @@ public partial class MainWindow : Window
         if (_controller!.ConnectionType == ConnectionType.BT)
         {
             _scanTimer.Stop();
-            FeedbackText.Text = "Подготавливаем Bluetooth-мелодию со звуком и вибрацией. Текущий профиль триггеров будет восстановлен после воспроизведения.";
+            FeedbackText.Text = "Подготавливаем экспериментальную Bluetooth-мелодию. Текущий профиль триггеров будет сохранён на время воспроизведения.";
+            var triggerMode = _activeTriggerMode;
+            var triggerValues = _activeTriggerValues.ToArray();
             DisconnectController();
             try
             {
-                var triggerMode = _activeTriggerMode;
-                var triggerValues = _activeTriggerValues.ToArray();
                 await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody, triggerMode, triggerValues));
-                FeedbackText.Text = "Мелодия завершена: звук через динамик и вибрационные акценты через моторы.";
+                FeedbackText.Text = "Bluetooth-мелодия отправлена. Если звук не появился, сообщи об этом.";
             }
             catch (Exception ex)
             {
-                FeedbackText.Text = "Не удалось воспроизвести Bluetooth-мелодию: " + ex.Message;
+                FeedbackText.Text = "Не удалось воспроизвести Bluetooth-мелодию: " + ex.GetBaseException().Message;
             }
             finally
             {
@@ -329,34 +333,13 @@ public partial class MainWindow : Window
 
         try
         {
-            if (!_controller.HapticsAvailable)
-                throw new InvalidOperationException("Windows не обнаружил аудиоустройство Wireless Controller. Проверь, что DualSense подключён по USB и его аудиоустройство доступно в Windows.");
-            var path = HapticToneGenerator.Create(melody);
-            _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
-            _controller.SetSpeakerVolume(100);
-            var playMethod = typeof(Dualsense).GetMethods()
-                .FirstOrDefault(m => m.Name == "PlayHaptics" && m.GetParameters().Length == 5);
-            if (playMethod is null)
-                throw new NotSupportedException("В установленной версии библиотеки не найден метод PlayHaptics с пятью параметрами.");
-            var floatIndex = 0;
-            var arguments = playMethod.GetParameters().Select(parameter =>
-            {
-                var type = parameter.ParameterType;
-                if (type == typeof(string)) return (object)path;
-                if (type == typeof(float))
-                {
-                    var values = new[] { 1.0f, 0.65f, 0.65f };
-                    return values[Math.Min(floatIndex++, values.Length - 1)];
-                }
-                if (type == typeof(bool)) return true;
-                if (type == typeof(int)) return 1;
-                if (type == typeof(double)) return 1.0;
-                throw new NotSupportedException("Неизвестный параметр PlayHaptics: " + parameter.Name);
-            }).ToArray();
-            playMethod.Invoke(_controller, arguments);
-            FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense по USB.";
+            PlayHapticFile(HapticToneGenerator.Create(melody));
+            FeedbackText.Text = "Мелодия отправлена в динамик и HD-аудиотактильный канал DualSense по USB.";
         }
-        catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести звук: " + ex.Message; }
+        catch (Exception ex)
+        {
+            FeedbackText.Text = "Не удалось воспроизвести мелодию: " + ex.GetBaseException().Message;
+        }
     }
 
     private void SelectMp3_Click(object sender, RoutedEventArgs e)
