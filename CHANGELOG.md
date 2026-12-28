@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2
+
+- Added independent left and right motor tests with adjustable strength from 0 to 255.
+- Fixed MP3 file selection so the file picker opens before checking USB-only playback support.
+- Preserved the selected RGB lightbar color during Bluetooth arcade and signal melody playback.
+
+
 ## 0.5.1
 
 - Added custom lightbar color input using six-digit RGB HEX values.
