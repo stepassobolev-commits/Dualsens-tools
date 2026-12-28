@@ -4,8 +4,10 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
+
+concurrency:
+  group: dualsense-tools-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
