@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.3
+
+- Added a shared, rotatable 3D DualSense model to the main panel, mini-games and controller diagnostics.
+- Added saved official and popular controller color editions; the app theme follows the selected edition.
+- Added AIM and trigger-training mini-games with adaptive-trigger feedback, vibration and an animated fire pulse.
+- Added live button, stick, trigger, gyro and accelerometer diagnostics.
+- Reworked MP3 playback: USB uses streamed 48 kHz signed 32-bit PCM; Bluetooth MP3 uses the experimental Opus audio transport.
+- Restore the selected lightbar color and trigger profile after Bluetooth audio reconnects.
+
+
 ## 0.5.2
 
 - Added independent left and right motor tests with adjustable strength from 0 to 255.
