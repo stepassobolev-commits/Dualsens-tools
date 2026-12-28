@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Windows;
 
 namespace DualSenseTools;
 
@@ -28,6 +27,6 @@ try {
             UseShellExecute = false,
             CreateNoWindow = true
         };
-        Process.Start(start) ?? throw new InvalidOperationException("Не удалось запустить помощник обновления.");
+        var updaterProcess = Process.Start(start) ?? throw new InvalidOperationException("Не удалось запустить помощник обновления.");
     }
 }
