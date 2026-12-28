@@ -45,13 +45,13 @@
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Text="ДИНАМИК И HD-ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Мелодии и звуковые тесты" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Звук создаётся внутри приложения и отправляется в DualSense. Доступно по USB; по Bluetooth эта библиотека не передаёт аудио." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Звук создаётся в приложении. USB использует HD-аудиотактильный канал; Bluetooth — экспериментальный прямой аудиоканал." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
        <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/>
       </WrapPanel>
-      <TextBlock Text="Для воспроизведения Windows должен видеть аудиоустройство Wireless Controller." Foreground="#FF7487A8" FontSize="11" TextWrapping="Wrap"/>
+      <TextBlock Text="Для USB Windows должен видеть Wireless Controller. Bluetooth-режим пока требует проверки на реальном геймпаде." Foreground="#FF7487A8" FontSize="11" TextWrapping="Wrap"/>
      </StackPanel></Border>
     </StackPanel>
     <StackPanel Grid.Column="1" Margin="9,0,0,0">
