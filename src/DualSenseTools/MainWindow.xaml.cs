@@ -322,20 +322,30 @@ public partial class MainWindow : Window
         var theme = item.Tag?.ToString() ?? "blue";
         var palette = theme switch
         {
-            "purple" => ("#FF171020", "#FF24182F", "#FFB58BFF", "#FF4A326B"),
-            "green" => ("#FF0B1512", "#FF14251E", "#FF78D6A4", "#FF285B43"),
-            "red" => ("#FF180E12", "#FF29161D", "#FFFF8C9C", "#FF713341"),
-            _ => ("#FF090D16", "#FF121A2A", "#FF6D9BFF", "#FF263B62")
+            "purple" => ("#FF171020", "#FF24182F", "#FFB58BFF"),
+            "green" => ("#FF0B1512", "#FF14251E", "#FF78D6A4"),
+            "red" => ("#FF180E12", "#FF29161D", "#FFFF8C9C"),
+            _ => ("#FF090D16", "#FF121A2A", "#FF6D9BFF")
         };
         Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item1));
-        if (Resources["Card"] is Style card)
-            foreach (var setter in card.Setters.OfType<Setter>())
-                if (setter.Property == Border.BackgroundProperty) setter.Value = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item2));
-        if (Application.Current.Resources[typeof(System.Windows.Controls.Button)] is Style buttons)
-            foreach (var setter in buttons.Setters.OfType<Setter>())
-                if (setter.Property == System.Windows.Controls.Control.BackgroundProperty) setter.Value = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item4));
-        Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF4F6FC"));
+        var cardStyle = Resources["Card"] as Style;
+        foreach (var border in FindVisualBorders(this))
+        {
+            if (cardStyle is not null && ReferenceEquals(border.Style, cardStyle))
+                border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item2));
+        }
+        ThemeSelector.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette.Item3));
         FeedbackText.Text = "Цветовая тема интерфейса изменена.";
+    }
+
+    private static IEnumerable<Border> FindVisualBorders(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Border border) yield return border;
+            foreach (var nested in FindVisualBorders(child)) yield return nested;
+        }
     }
 
     private void DisconnectController()
