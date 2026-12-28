@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyPriorityMode(true);
         _scanTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
@@ -65,6 +66,26 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "Не удалось запустить обновление: " + ex.Message, "Ошибка обновления", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    private void ApplyPriorityMode(bool enabled)
+    {
+        try
+        {
+            using var process = Process.GetCurrentProcess();
+            process.PriorityClass = enabled ? ProcessPriorityClass.AboveNormal : ProcessPriorityClass.Normal;
+            Thread.CurrentThread.Priority = enabled ? ThreadPriority.AboveNormal : ThreadPriority.Normal;
+            if (IsLoaded)
+                FeedbackText.Text = enabled
+                    ? "Режим приоритета включён: приложению выделяется больше процессорного времени. Это не блокирует другие программы от доступа к HID."
+                    : "Обычный приоритет процесса восстановлен.";
+        }
+        catch (Exception ex)
+        {
+            if (IsLoaded) FeedbackText.Text = "Не удалось изменить приоритет процесса: " + ex.Message;
+        }
+    }
+
+    private void Priority_Click(object sender, RoutedEventArgs e) => ApplyPriorityMode(true);
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
 
@@ -228,6 +249,20 @@ public partial class MainWindow : Window
             FeedbackText.Text = $"Команда цвета «{name}» отправлена. Если цвет не изменился, сообщи об этом вместе с типом подключения.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось изменить подсветку: " + ex.Message; }
+    }
+
+    private void ApplyCustomColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        var value = CustomColorHex.Text.Trim().TrimStart('#');
+        if (value.Length != 6 || !byte.TryParse(value[..2], System.Globalization.NumberStyles.HexNumber, null, out var r)
+            || !byte.TryParse(value.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, null, out var g)
+            || !byte.TryParse(value.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, null, out var b))
+        {
+            FeedbackText.Text = "Введи цвет в формате RRGGBB, например 36A2FF.";
+            return;
+        }
+        SetLight(r, g, b, "#" + value.ToUpperInvariant());
     }
 
     private void Blue_Click(object sender, RoutedEventArgs e) => SetLight(35, 100, 255, "синий");
