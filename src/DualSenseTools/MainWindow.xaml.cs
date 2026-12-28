@@ -212,7 +212,7 @@ public partial class MainWindow : Window
         try
         {
             var button = (System.Windows.Controls.Button)sender;
-            var melody = button.Tag?.ToString() ?? "chime";
+            var melody = button.Content?.ToString() switch { "Аркада" => "arcade", "Сигнал" => "alarm", _ => "chime" };
             var path = HapticToneGenerator.Create(melody);
             _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
             _controller.SetSpeakerVolume(100);
