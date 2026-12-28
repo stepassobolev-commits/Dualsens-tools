@@ -27,6 +27,14 @@ public partial class MainWindow : Window
     private byte _lightbarR;
     private byte _lightbarG;
     private byte _lightbarB;
+    private readonly DispatcherTimer _inputTimer;
+    private readonly DispatcherTimer _gamePulseTimer;
+    private bool _gameRunning, _fireTraining, _previousR2, _gameTriggerProfileCaptured;
+    private TriggerType.TriggerModes _gamePreviousTriggerMode;
+    private int[] _gamePreviousTriggerValues = new int[7];
+    private double _targetX = 330, _targetY = 190, _targetVx = 2.8, _targetVy = 1.9;
+    private double _aimX = 320, _aimY = 210, _fireProgress;
+    private int _gameScore, _gameMisses;
 
     public MainWindow()
     {
@@ -36,8 +44,12 @@ public partial class MainWindow : Window
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         _rumbleTimer.Tick += (_, _) => StopRumble();
-        Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); };
-        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); DisconnectController(); };
+        _inputTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _inputTimer.Tick += (_, _) => UpdateControllerLab();
+        _gamePulseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(125) };
+        _gamePulseTimer.Tick += (_, _) => { _gamePulseTimer.Stop(); if (_controller?.Working == true) _controller.SetStandardRumble(0, 0); };
+        Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); _inputTimer.Start(); };
+        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); _inputTimer.Stop(); _gamePulseTimer.Stop(); StopGameEffects(false); DisconnectController(); };
     }
 
     private void Window_DragOver(object sender, DragEventArgs e)
