@@ -2,20 +2,20 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.3.0
+## Version 0.4.0 (development)
 
 - HID discovery and automatic connection over USB/Bluetooth.
-- Standard rumble test.
+- Standard rumble test at maximum motor strength.
+- Machine-gun profile with strong pulsed motor recoil and adaptive-trigger pulses.
 - Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
-- Lightbar color presets, including blue, purple, red, white, green, cyan and orange.
-- Bluetooth lightbar update flag is re-armed for subsequent color changes.
-- Generated short melodies for the controller speaker and HD haptics over USB.
-- Microphone LED control.
+- Bluetooth output report layout corrected using the documented DualSense 0x31 report structure: sequence/tag, valid flags, lightbar setup, player LEDs, RGB positions and CRC.
+- USB melodies and microphone LED control retained.
+- Bluetooth speaker audio is still under development; do not treat it as available in this development build.
 
 ## Audio limitation
 
-The current Wujek Dualsense API implementation plays WAV audio haptics only when the controller is connected over USB. Windows must expose the controller's "Wireless Controller" audio output device. Audio over Bluetooth is not supported by this library.
+The current USB haptics implementation requires the Windows Wireless Controller audio endpoint. A separate Bluetooth audio transport is being developed; it is not yet included in this development build.
 
 ## Build
 
-GitHub Actions restores the NuGet dependencies, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
+GitHub Actions restores the projects, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
