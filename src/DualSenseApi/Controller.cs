@@ -68,6 +68,35 @@ namespace Wujek_Dualsense_API
             }
         }
 
+        // Opens the exact HID interface selected by the application.
+        public Dualsense(string devicePath)
+        {
+            if (string.IsNullOrWhiteSpace(devicePath))
+                throw new ArgumentException("A HID device path is required.", nameof(devicePath));
+
+            var matchingDevices = DeviceList.Local.GetHidDevices()
+                .Where(d => d.VendorID == 1356 && d.ProductID == 3302)
+                .ToList();
+            int controllerIndex = matchingDevices.FindIndex(
+                d => string.Equals(d.DevicePath, devicePath, StringComparison.OrdinalIgnoreCase));
+
+            if (controllerIndex < 0)
+                throw new Exception("Could not find the selected DualSense HID interface.");
+
+            var deviceInfo = matchingDevices[controllerIndex];
+            reportLength = deviceInfo.GetMaxOutputReportLength();
+            DSDevice = deviceInfo.Open();
+            ConnectionType = getConnectionType();
+            ControllerNumber = controllerIndex;
+
+            if (ConnectionType == ConnectionType.USB)
+            {
+                SetSpeakerVolume(100);
+                SetMicrophoneVolume(100);
+                hapticFeedback = new HapticFeedback(controllerIndex);
+            }
+        }
+
         public void Start()
         {
             Working = true;
