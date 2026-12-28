@@ -89,6 +89,11 @@
        <Button Tag="NeedsController" Content="Бирюзовый" Background="#FF168A9B" Click="Cyan_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Оранжевый" Background="#FFC36A20" Click="Orange_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Розовый" Background="#FFB83B83" Click="Pink_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Жёлтый" Background="#FFD2AE28" Click="Yellow_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Лаймовый" Background="#FF6D9D27" Click="Lime_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Тёплый белый" Background="#FFE9C79C" Foreground="#FF101827" Click="WarmWhite_Click" IsEnabled="False"/>
       </WrapPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+       <TextBlock Text="#" Foreground="#FF9AAAC5" VerticalAlignment="Center" Margin="0,0,5,0"/>
+       <TextBox x:Name="CustomColorHex" Width="105" Text="36A2FF" MaxLength="7" Background="#FF0B111E" Foreground="#FFF4F6FC" BorderBrush="#FF3B5275" Padding="8" VerticalContentAlignment="Center"/>
+       <Button Tag="NeedsController" Content="Применить свой цвет" Click="ApplyCustomColor_Click" IsEnabled="False"/>
+      </StackPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Text="ДОПОЛНИТЕЛЬНО" Style="{StaticResource SectionTitle}"/><TextBlock Text="Индикатор микрофона" Style="{StaticResource SubTitle}"/>
