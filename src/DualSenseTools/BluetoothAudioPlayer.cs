@@ -24,7 +24,7 @@ internal static class BluetoothAudioPlayer
     private const int StateReportLength = 142;
     private const double ReportPeriodMs = 21.333333;
 
-    public static void PlayMelody(string melody, TriggerType.TriggerModes triggerMode, int[] triggerValues)
+    public static void PlayMelody(string melody, TriggerType.TriggerModes triggerMode, int[] triggerValues, byte lightbarR, byte lightbarG, byte lightbarB)
     {
         using var device = new Device(VendorId, ProductId);
         using var encoder = new OpusEncoder(
@@ -68,7 +68,7 @@ internal static class BluetoothAudioPlayer
 
             double elapsedSeconds = reportIndex * ReportPeriodMs / 1000.0;
             byte rumble = GetRumbleLevel(melody, elapsedSeconds);
-            device.Write(BuildRumbleReport(rumble, triggerMode, triggerValues, ref sequence));
+            device.Write(BuildRumbleReport(rumble, triggerMode, triggerValues, lightbarR, lightbarG, lightbarB, ref sequence));
             device.Write(BuildAudioReport(encoder, reportSamples, ref sequence, ref packetCounter));
 
             long targetTicks = (long)((reportIndex + 1) * ReportPeriodMs * Stopwatch.Frequency / 1000.0);
@@ -76,7 +76,7 @@ internal static class BluetoothAudioPlayer
                 Thread.SpinWait(64);
         }
 
-        device.Write(BuildRumbleReport(0, triggerMode, triggerValues, ref sequence));
+        device.Write(BuildRumbleReport(0, triggerMode, triggerValues, lightbarR, lightbarG, lightbarB, ref sequence));
         for (int i = 0; i < 8; i++)
         {
             device.Write(BuildAudioReport(encoder, silence, ref sequence, ref packetCounter));
@@ -150,7 +150,7 @@ internal static class BluetoothAudioPlayer
         return report;
     }
 
-    private static byte[] BuildRumbleReport(byte rumble, TriggerType.TriggerModes triggerMode, int[] triggerValues, ref byte sequence)
+    private static byte[] BuildRumbleReport(byte rumble, TriggerType.TriggerModes triggerMode, int[] triggerValues, byte lightbarR, byte lightbarG, byte lightbarB, ref byte sequence)
     {
         if (triggerValues is null || triggerValues.Length < 7)
             throw new ArgumentException("Seven trigger values are required.", nameof(triggerValues));
@@ -160,7 +160,7 @@ internal static class BluetoothAudioPlayer
         report[1] = NextSequenceByte(ref sequence);
         report[2] = 0x10;
         report[3] = rumble == 0 ? (byte)0x00 : (byte)0x03;
-        report[4] = 0x03; // keep mic LED and power-save controls valid; leave lightbar untouched
+        report[4] = 0x17; // keep mic LED, power-save, lightbar and player LED output fields valid
         report[5] = rumble;
         report[6] = rumble;
 
@@ -171,6 +171,15 @@ internal static class BluetoothAudioPlayer
         report[25] = (byte)triggerMode;
         for (int i = 0; i < 6; i++) report[26 + i] = (byte)Math.Clamp(triggerValues[i], 0, 255);
         report[34] = (byte)Math.Clamp(triggerValues[6], 0, 255);
+
+        // Preserve the selected lightbar color while sending Bluetooth rumble reports.
+        report[41] = 0x02;
+        report[44] = 0x00;
+        report[45] = 0x00; // high brightness
+        report[46] = 0x00; // player LED off
+        report[47] = lightbarR;
+        report[48] = lightbarG;
+        report[49] = lightbarB;
 
         FillSonyCrc(report);
         return report;
