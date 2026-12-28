@@ -19,7 +19,7 @@
     </Border>
     <StackPanel><TextBlock Text="DualSense tools" FontSize="28" FontWeight="Bold"/><TextBlock Text="Панель управления и тестирования DualSense" Foreground="#FF9AAAC5" Margin="0,4,0,0"/></StackPanel>
    </StackPanel>
-   <StackPanel Grid.Column="1" VerticalAlignment="Center"><ComboBox x:Name="ThemeSelector" Width="145" SelectedIndex="0" SelectionChanged="ThemeSelector_SelectionChanged" Margin="0,0,0,8"><ComboBoxItem Content="Синяя тема" Tag="blue"/><ComboBoxItem Content="Фиолетовая тема" Tag="purple"/><ComboBoxItem Content="Зелёная тема" Tag="green"/><ComboBoxItem Content="Красная тема" Tag="red"/></ComboBox><Border Background="#FF18243A" CornerRadius="12" Padding="14,9"><TextBlock Text="BUILD 0.5.0 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border></StackPanel>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center"><ComboBox x:Name="ThemeSelector" Width="145" SelectedIndex="0" SelectionChanged="ThemeSelector_SelectionChanged" Margin="0,0,0,8"><ComboBoxItem Content="Синяя тема" Tag="blue"/><ComboBoxItem Content="Фиолетовая тема" Tag="purple"/><ComboBoxItem Content="Зелёная тема" Tag="green"/><ComboBoxItem Content="Красная тема" Tag="red"/></ComboBox><Border Background="#FF18243A" CornerRadius="12" Padding="14,9"><TextBlock Text="BUILD 0.5.1 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border></StackPanel>
   </Grid>
   <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,18,0,14" Padding="16">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
