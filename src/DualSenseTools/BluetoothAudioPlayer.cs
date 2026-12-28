@@ -23,7 +23,7 @@ internal static class BluetoothAudioPlayer
     private const int StateReportLength = 142;
     private const double ReportPeriodMs = 21.333333;
 
-    public static void PlayMelody(string melody)
+    public static void PlayMelody(string melody, Action<byte>? setRumble = null)
     {
         using var device = new Device(VendorId, ProductId);
         using var encoder = new OpusEncoder(
@@ -65,6 +65,8 @@ internal static class BluetoothAudioPlayer
             if (available > 0)
                 Array.Copy(samples, sourceOffset, reportSamples, 0, available);
 
+            double elapsedSeconds = reportIndex * ReportPeriodMs / 1000.0;
+            setRumble?.Invoke(GetRumbleLevel(melody, elapsedSeconds));
             device.Write(BuildAudioReport(encoder, reportSamples, ref sequence, ref packetCounter));
 
             long targetTicks = (long)((reportIndex + 1) * ReportPeriodMs * Stopwatch.Frequency / 1000.0);
@@ -72,6 +74,7 @@ internal static class BluetoothAudioPlayer
                 Thread.SpinWait(64);
         }
 
+        setRumble?.Invoke(0);
         for (int i = 0; i < 8; i++)
         {
             device.Write(BuildAudioReport(encoder, silence, ref sequence, ref packetCounter));
@@ -143,6 +146,29 @@ internal static class BluetoothAudioPlayer
 
         FillSonyCrc(report);
         return report;
+    }
+
+    private static byte GetRumbleLevel(string melody, double elapsedSeconds)
+    {
+        (double Frequency, double Duration)[] notes = melody switch
+        {
+            "arcade" => new[] { (784d, .14), (988d, .14), (1175d, .14), (1568d, .28), (1175d, .14), (1568d, .35) },
+            "alarm" => new[] { (880d, .18), (660d, .18), (880d, .18), (660d, .18), (1046d, .32) },
+            _ => new[] { (523.25d, .20), (659.25d, .20), (783.99d, .20), (1046.5d, .38), (783.99d, .20), (1046.5d, .38) }
+        };
+
+        double cursor = 0;
+        foreach (var note in notes)
+        {
+            if (elapsedSeconds >= cursor && elapsedSeconds < cursor + note.Duration)
+            {
+                double position = elapsedSeconds - cursor;
+                if (position < .025 || note.Duration - position < .035) return 0;
+                return (byte)Math.Clamp(145 + (int)(note.Frequency / 1568d * 100d), 0, 245);
+            }
+            cursor += note.Duration + .055;
+        }
+        return 0;
     }
 
     private static float[] CreateMelody(string melody)
