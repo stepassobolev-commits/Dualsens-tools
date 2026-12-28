@@ -559,6 +559,7 @@ public partial class MainWindow : Window
             finally
             {
                 await RefreshDevicesAsync();
+                RestoreControllerOutputState();
                 _scanTimer.Start();
             }
             return;
