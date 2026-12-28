@@ -89,7 +89,11 @@ public partial class MainWindow : Window
         DeviceList.Local.GetHidDevices()
             .Where(d => d.VendorID == SonyVendorId && d.ProductID == DualSenseProductId)
             .Select(d => new ControllerInfo(d.DevicePath, d.ProductID, d.GetMaxOutputReportLength()))
-            .GroupBy(d => d.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            .Where(d => d.OutputLength == 48 || d.OutputLength == 547)
+            .GroupBy(d => d.Path, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .OrderBy(d => d.OutputLength >= 500 ? 1 : 0)
+            .ToList();
 
     private void SetControlsEnabled(bool enabled)
     {
@@ -142,6 +146,8 @@ public partial class MainWindow : Window
         try
         {
             StopRumble();
+            _activeTriggerMode = mode;
+            _activeTriggerValues = values.ToArray();
             _controller!.SetLeftTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
             _controller.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
             SetSelectedTrigger(sender as System.Windows.Controls.Button);
