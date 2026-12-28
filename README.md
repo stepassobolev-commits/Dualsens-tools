@@ -2,15 +2,15 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.4.0 (development)
+## Version 0.4.1 (development)
 
 - HID discovery and automatic connection over USB/Bluetooth.
 - Standard rumble test at maximum motor strength.
 - Machine-gun profile uses adaptive-trigger pulses only; controller vibration motors remain off.
 - Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
-- Bluetooth output report layout corrected using the documented DualSense 0x31 report structure: sequence/tag, valid flags, lightbar setup, player LEDs, RGB positions and CRC.
+- Corrected Bluetooth CRC32 calculation and adaptive-trigger payload offsets in the 0x31 output report.
 - USB melodies and microphone LED control retained.
-- Experimental Bluetooth speaker melody transport using Opus audio reports; not yet validated on physical hardware.
+- Bluetooth melodies now send synchronized vibration accents while preserving the selected trigger profile. This direct Opus/HID transport still requires physical-device testing.
 
 ## Audio limitation
 
