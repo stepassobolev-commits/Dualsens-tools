@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (development)
+
+- Replaced the prebuilt NuGet API dependency with a locally maintained source project so Bluetooth HID output reports can be corrected and audited.
+- Corrected the Bluetooth DualSense output report header, sequence/tag bytes, lightbar/player-LED flags, RGB field offsets and CRC placement.
+- Removed the previous reflection-based `bt_initialized` workaround; it did not repair the malformed Bluetooth report.
+- Increased the standard rumble test to maximum motor values.
+- Added strong pulsed motor recoil to the machine-gun profile; press the profile button again or use Stop to turn it off.
+- Bluetooth speaker audio remains under development and is not included as a verified feature in this build.
+
 ## 0.3.0
 
 - Added additional adaptive-trigger presets: bow draw, machine gun, pistol, shotgun and heavy trigger.
