@@ -28,6 +28,9 @@ namespace Wujek_Dualsense_API
         private Dictionary<string, byte[]> WAV_CACHE = new Dictionary<string, byte[]>();
         private bool bt_initialized = false;
         private byte btOutputSequence = 0;
+        private Thread? outputThread;
+        private readonly object outputLock = new object();
+        private bool disposed = false;
 
         public State ButtonState = new State();
         public byte LeftRotor = 0;
@@ -99,28 +102,20 @@ namespace Wujek_Dualsense_API
 
         public void Start()
         {
+            if (Working || disposed) return;
             Working = true;
-
-            new Thread(() =>
+            outputThread = new Thread(() =>
             {
                 while (Working)
                 {
-                    Write();
+                    try { Write(); }
+                    catch (Exception ex) { Console.WriteLine(ex); Working = false; }
                     Thread.Sleep(25);
                 }
-            }).Start();
-
-            new Thread(() =>
-            {
-                Thread.CurrentThread.IsBackground = true;
-                Thread.CurrentThread.Priority = ThreadPriority.Highest;
-                while (Working)
-                {
-                    Read();
-                }
-            }).Start();
+            })
+            { IsBackground = true, Name = "DualSense output worker" };
+            outputThread.Start();
         }
-
         public void ResetSettings()
         {
             SetPlayerLED(PlayerLED.OFF);
@@ -128,8 +123,8 @@ namespace Wujek_Dualsense_API
             SetLightbar(0, 0, 0);
             if (this.ConnectionType == ConnectionType.BT)
                 SetLightbar(0, 0, 255);
-            SetLeftTrigger(TriggerType.TriggerModes.Rigid_B, 0, 0, 0, 0, 0, 0, 0);
-            SetRightTrigger(TriggerType.TriggerModes.Rigid_B, 0, 0, 0, 0, 0, 0, 0);
+            SetLeftTrigger(TriggerType.TriggerModes.Off, 0, 0, 0, 0, 0, 0, 0);
+            SetRightTrigger(TriggerType.TriggerModes.Off, 0, 0, 0, 0, 0, 0, 0);
             SetStandardRumble(0, 0);
             TurnMicrophoneOn();
             SetMicrophoneVolume(100);
@@ -362,8 +357,8 @@ namespace Wujek_Dualsense_API
             if (this.ConnectionType == ConnectionType.USB)
             {
                 outReport[0] = 2;
-                outReport[1] = (byte)rumbleMode;
-                outReport[2] = 0x1 | 0x2 | 0x4 | 0x10 | 0x40;
+                outReport[1] = (byte)((LeftRotor != 0 || RightRotor != 0) ? 0x03 : 0x00);
+                outReport[2] = 0x17;
                 outReport[3] = (byte)RightRotor; // right low freq motor 0-255
                 outReport[4] = (byte)LeftRotor; // left low freq motor 0-255
                 outReport[5] = 0x7C; // <-- headset volume
@@ -388,9 +383,8 @@ namespace Wujek_Dualsense_API
                 outReport[27] = (byte)LeftTriggerForces[4];
                 outReport[28] = (byte)LeftTriggerForces[5];
                 outReport[31] = (byte)LeftTriggerForces[6];
-                outReport[39] = (byte)Brightness.high;
-                outReport[41] = (byte)Brightness.high;
-                outReport[42] = (byte)micLedPulse;
+                outReport[39] = 0x02;
+                outReport[42] = 0x00;
                 outReport[43] = (byte)Brightness.high;
                 outReport[44] = (byte)_playerLED;
                 outReport[45] = (byte)lightbar.R;
@@ -406,7 +400,7 @@ namespace Wujek_Dualsense_API
                 outReport[2] = 0x10;
 
                 // Common report starts at byte 3.
-                outReport[3] = (byte)rumbleMode;
+                outReport[3] = (byte)((LeftRotor != 0 || RightRotor != 0) ? 0x03 : 0x00);
                 outReport[4] = 0x17; // mic LED, power-save, lightbar, player LED enables
                 outReport[5] = (byte)RightRotor;
                 outReport[6] = (byte)LeftRotor;
@@ -447,7 +441,8 @@ namespace Wujek_Dualsense_API
 
             try
             {
-                DSDevice.WriteAsync(outReport, 0, reportLength);
+                lock (outputLock)
+                    DSDevice.WriteAsync(outReport, 0, reportLength).GetAwaiter().GetResult();
             }
             catch (Exception e)
             {
@@ -475,12 +470,28 @@ namespace Wujek_Dualsense_API
 
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             Working = false;
-            ResetSettings();
-            Write();
-            if(this.ConnectionType == ConnectionType.USB)
-                hapticFeedback.Dispose();
-            DSDevice.Dispose();
+
+            // Let the output worker finish before sending the final reset packet.
+            try { outputThread?.Join(750); } catch { }
+
+            try
+            {
+                ResetSettings();
+                Write();
+            }
+            catch (Exception ex) { Console.WriteLine(ex); }
+
+            try
+            {
+                if (this.ConnectionType == ConnectionType.USB)
+                    hapticFeedback?.Dispose();
+            }
+            catch { }
+
+            try { DSDevice?.Dispose(); } catch { }
         }
     }
 
