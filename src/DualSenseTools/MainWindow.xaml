@@ -1,0 +1,48 @@
+<Window x:Class="DualSenseTools.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DualSense tools" Height="620" Width="920" MinHeight="560" MinWidth="820" WindowStartupLocation="CenterScreen" Background="#FF0D1018" Foreground="#FFF4F6FC">
+  <Grid Margin="28">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel>
+      <StackPanel>
+        <TextBlock Text="DualSense tools" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="Панель диагностики контроллера PlayStation 5" Foreground="#FF9BA7BD" Margin="0,5,0,0"/>
+      </StackPanel>
+      <Border DockPanel.Dock="Right" Background="#FF171B26" CornerRadius="16" Padding="14,8" VerticalAlignment="Center">
+        <TextBlock Text="EARLY ACCESS • 0.1.0" Foreground="#FF8EB5FF" FontSize="12" FontWeight="SemiBold"/>
+      </Border>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#FF171B26" CornerRadius="14" Padding="18" Margin="0,24,0,18">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="СОСТОЯНИЕ КОНТРОЛЛЕРА" Foreground="#FF9BA7BD" FontSize="11" FontWeight="Bold"/>
+          <TextBlock x:Name="StatusText" Text="Проверяем подключение…" FontSize="20" FontWeight="SemiBold" Margin="0,7,0,0"/>
+          <TextBlock x:Name="DetailText" Text="Подключите DualSense по USB или Bluetooth." Foreground="#FF9BA7BD" Margin="0,5,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Button Grid.Column="1" Content="Проверить снова" Click="Refresh_Click" Padding="16,10" Background="#FF2D5FC5" Foreground="White" BorderThickness="0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Background="#FF171B26" CornerRadius="14" Padding="20" Margin="0,0,9,0">
+        <StackPanel>
+          <TextBlock Text="ДИАГНОСТИКА" FontSize="12" Foreground="#FF8EB5FF" FontWeight="Bold"/>
+          <TextBlock Text="Поиск устройства" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,5"/>
+          <TextBlock Text="Приложение проверяет список устройств Windows и ищет идентификаторы Sony DualSense (VID 054C)." Foreground="#FF9BA7BD" TextWrapping="Wrap" LineHeight="22"/>
+          <TextBlock Text="Найденные устройства" Foreground="#FF9BA7BD" Margin="0,20,0,6"/>
+          <TextBox x:Name="DeviceList" IsReadOnly="True" Text="Пока нет данных" Background="#FF10141E" Foreground="#FFE9EDF7" BorderThickness="0" Padding="12" Height="105" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Background="#FF171B26" CornerRadius="14" Padding="20" Margin="9,0,0,0">
+        <StackPanel>
+          <TextBlock Text="СЛЕДУЮЩИЕ ВОЗМОЖНОСТИ" FontSize="12" Foreground="#FF8EB5FF" FontWeight="Bold"/>
+          <TextBlock Text="Управление функциями" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,5"/>
+          <TextBlock Text="В следующих обновлениях добавим тест вибрации, адаптивных триггеров, подсветки и динамика." Foreground="#FF9BA7BD" TextWrapping="Wrap" LineHeight="22"/>
+          <Border Background="#FF10141E" CornerRadius="10" Padding="12" Margin="0,18,0,0">
+            <TextBlock Text="Важно: эта первая версия пока только обнаруживает контроллер. Она не отправляет команды на вибрацию и триггеры." Foreground="#FFFFD28A" TextWrapping="Wrap" LineHeight="20"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <TextBlock Grid.Row="3" Text="DualSense tools • Неофициальный проект для Windows" Foreground="#FF68758D" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+  </Grid>
+</Window>
