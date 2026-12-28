@@ -6,7 +6,7 @@ Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
 - HID discovery and automatic connection over USB/Bluetooth.
 - Standard rumble test at maximum motor strength.
-- Machine-gun profile with strong pulsed motor recoil and adaptive-trigger pulses.
+- Machine-gun profile uses adaptive-trigger pulses only; controller vibration motors remain off.
 - Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
 - Bluetooth output report layout corrected using the documented DualSense 0x31 report structure: sequence/tag, valid flags, lightbar setup, player LEDs, RGB positions and CRC.
 - USB melodies and microphone LED control retained.
