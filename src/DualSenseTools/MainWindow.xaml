@@ -1,6 +1,7 @@
 <Window x:Class="DualSenseTools.MainWindow" AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:DualSenseTools"
  Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="900" Width="1180" MinHeight="820" MinWidth="1000"
  WindowStartupLocation="CenterScreen" Background="#FF090D16" Foreground="#FFF4F6FC">
  <Window.Resources>
@@ -19,7 +20,7 @@
     </Border>
     <StackPanel><TextBlock Text="DualSense tools" FontSize="28" FontWeight="Bold"/><TextBlock Text="Панель управления и тестирования DualSense" Foreground="#FF9AAAC5" Margin="0,4,0,0"/></StackPanel>
    </StackPanel>
-   <StackPanel Grid.Column="1" VerticalAlignment="Center"><ComboBox x:Name="ThemeSelector" Width="145" SelectedIndex="0" SelectionChanged="ThemeSelector_SelectionChanged" Margin="0,0,0,8"><ComboBoxItem Content="Синяя тема" Tag="blue"/><ComboBoxItem Content="Фиолетовая тема" Tag="purple"/><ComboBoxItem Content="Зелёная тема" Tag="green"/><ComboBoxItem Content="Красная тема" Tag="red"/></ComboBox><Border Background="#FF18243A" CornerRadius="12" Padding="14,9"><TextBlock Text="BUILD 0.5.1 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border></StackPanel>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center"><ComboBox x:Name="ControllerColorSelector" Width="205" SelectedIndex="0" SelectionChanged="ControllerColorSelector_SelectionChanged" Margin="0,0,0,8"><ComboBoxItem Content="Original White / Black" Tag="classic"/><ComboBoxItem Content="White" Tag="white"/><ComboBoxItem Content="Midnight Black" Tag="midnight"/><ComboBoxItem Content="Cosmic Red" Tag="cosmic-red"/><ComboBoxItem Content="Starlight Blue" Tag="starlight-blue"/><ComboBoxItem Content="Nova Pink" Tag="nova-pink"/><ComboBoxItem Content="Galactic Purple" Tag="galactic-purple"/><ComboBoxItem Content="Cobalt Blue" Tag="cobalt-blue"/><ComboBoxItem Content="Volcanic Red" Tag="volcanic-red"/><ComboBoxItem Content="Sterling Silver" Tag="sterling-silver"/><ComboBoxItem Content="Gray Camouflage" Tag="gray-camouflage"/><ComboBoxItem Content="Chroma Teal" Tag="chroma-teal"/><ComboBoxItem Content="Chroma Pearl" Tag="chroma-pearl"/><ComboBoxItem Content="Chroma Indigo" Tag="chroma-indigo"/></ComboBox><Border Background="#FF18243A" CornerRadius="12" Padding="14,9"><TextBlock Text="BUILD 0.5.1 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border></StackPanel>
   </Grid>
   <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,18,0,14" Padding="16">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -37,6 +38,7 @@
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="0.92*"/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" Margin="0,0,9,0">
+     <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><TextBlock Text="ВНЕШНИЙ ВИД" Style="{StaticResource SectionTitle}"/><TextBlock Text="Модель DualSense" Style="{StaticResource SubTitle}"/><local:DualSenseModelView x:Name="MainControllerModel" Height="178"/><TextBlock Text="Зажми левую кнопку мыши и двигай, чтобы вращать модель." Foreground="#FF7487A8" FontSize="10" Margin="0,5,0,0"/></StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="ПОДКЛЮЧЕНИЕ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Контроллер" Style="{StaticResource SubTitle}"/>
       <TextBlock x:Name="DeviceName" Text="DualSense не подключён" Foreground="#FFEAF0FF" FontSize="15" FontWeight="SemiBold" Margin="0,4"/>
@@ -130,6 +132,7 @@
         </Canvas>
        </Border>
        <StackPanel Grid.Column="1">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel><TextBlock Text="ТВОЙ DUALSENSE" Style="{StaticResource SectionTitle}"/><local:DualSenseModelView x:Name="MiniGameControllerModel" Height="150"/></StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,10">
          <StackPanel>
           <TextBlock Text="РЕЖИМЫ" Style="{StaticResource SectionTitle}"/>
@@ -165,11 +168,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <Grid Margin="16">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <StackPanel Margin="4,0,4,14">
-       <TextBlock Text="ДИАГНОСТИКА КОНТРОЛЛЕРА" Style="{StaticResource SectionTitle}"/>
-       <TextBlock Text="Проверка всех кнопок и стиков" Style="{StaticResource SubTitle}" FontSize="24"/>
-       <TextBlock Text="Нажимай кнопки на геймпаде — соответствующие индикаторы будут загораться. Для аналоговых курков и стиков показываются текущие значения." Foreground="#FF9AAAC5" TextWrapping="Wrap"/>
-      </StackPanel>
+      <Grid Margin="4,0,4,14"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="ДИАГНОСТИКА КОНТРОЛЛЕРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Проверка всех кнопок и стиков" Style="{StaticResource SubTitle}" FontSize="24"/><TextBlock Text="Нажимай кнопки на геймпаде — соответствующие индикаторы будут загораться. Для аналоговых курков и стиков показываются текущие значения." Foreground="#FF9AAAC5" TextWrapping="Wrap"/></StackPanel><Border Grid.Column="1" Style="{StaticResource Card}" Padding="8"><local:DualSenseModelView x:Name="TestControllerModel" Height="140"/></Border></Grid>
       <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,14">
        <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
