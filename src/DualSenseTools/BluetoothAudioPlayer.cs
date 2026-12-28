@@ -4,6 +4,8 @@ using HidApi;
 using OpusSharp.Core;
 using OpusSharp.Core.Extensions;
 using Wujek_Dualsense_API;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace DualSenseTools;
 
@@ -26,6 +28,40 @@ internal static class BluetoothAudioPlayer
 
     public static void PlayMelody(string melody, TriggerType.TriggerModes triggerMode, int[] triggerValues, byte lightbarR, byte lightbarG, byte lightbarB)
     {
+        float[] samples = CreateMelody(melody);
+        int offset = 0;
+        PlayStream(buffer =>
+        {
+            int count = Math.Min(buffer.Length, samples.Length - offset);
+            if (count > 0) Array.Copy(samples, offset, buffer, 0, count);
+            offset += Math.Max(0, count);
+            return Math.Max(0, count);
+        }, samples.Length / Channels, triggerMode, triggerValues, lightbarR, lightbarG, lightbarB, melody);
+    }
+
+    public static void PlayMp3(string path, TriggerType.TriggerModes triggerMode, int[] triggerValues, byte lightbarR, byte lightbarG, byte lightbarB)
+    {
+        using var reader = new Mp3FileReader(path);
+        ISampleProvider source = reader.ToSampleProvider();
+        if (source.WaveFormat.Channels == 1) source = new MonoToStereoSampleProvider(source);
+        if (source.WaveFormat.Channels != Channels)
+            throw new NotSupportedException("Поддерживаются MP3 с одним или двумя каналами.");
+        source = new WdlResamplingSampleProvider(source, SampleRate);
+        int totalFrames = Math.Max(1, (int)Math.Ceiling(reader.TotalTime.TotalSeconds * SampleRate));
+        PlayStream(buffer => source.Read(buffer, 0, buffer.Length), totalFrames,
+            triggerMode, triggerValues, lightbarR, lightbarG, lightbarB, "mp3");
+    }
+
+    private static void PlayStream(
+        Func<float[], int> readSamples,
+        int totalFrames,
+        TriggerType.TriggerModes triggerMode,
+        int[] triggerValues,
+        byte lightbarR,
+        byte lightbarG,
+        byte lightbarB,
+        string rumbleProfile)
+    {
         using var device = new Device(VendorId, ProductId);
         using var encoder = new OpusEncoder(
             SampleRate,
@@ -38,7 +74,6 @@ internal static class BluetoothAudioPlayer
 
         byte sequence = 0;
         byte packetCounter = 0;
-
         for (int i = 0; i < 8; i++)
         {
             device.Write(BuildStateReport(ref sequence, speakerVolume: 100));
@@ -52,22 +87,15 @@ internal static class BluetoothAudioPlayer
             Thread.Sleep(21);
         }
 
-        float[] samples = CreateMelody(melody);
-        int totalFrames = samples.Length / Channels;
         int framesPerReport = FramesPerOpusPacket * 2;
         int reportCount = (int)Math.Ceiling(totalFrames / (double)framesPerReport);
         var clock = Stopwatch.StartNew();
-
         for (int reportIndex = 0; reportIndex < reportCount; reportIndex++)
         {
             var reportSamples = new float[framesPerReport * Channels];
-            int sourceOffset = reportIndex * reportSamples.Length;
-            int available = Math.Min(reportSamples.Length, samples.Length - sourceOffset);
-            if (available > 0)
-                Array.Copy(samples, sourceOffset, reportSamples, 0, available);
-
+            readSamples(reportSamples);
             double elapsedSeconds = reportIndex * ReportPeriodMs / 1000.0;
-            byte rumble = GetRumbleLevel(melody, elapsedSeconds);
+            byte rumble = rumbleProfile == "mp3" ? (byte)0 : GetRumbleLevel(rumbleProfile, elapsedSeconds);
             device.Write(BuildRumbleReport(rumble, triggerMode, triggerValues, lightbarR, lightbarG, lightbarB, ref sequence));
             device.Write(BuildAudioReport(encoder, reportSamples, ref sequence, ref packetCounter));
 
