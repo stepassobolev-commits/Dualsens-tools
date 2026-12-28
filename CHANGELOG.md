@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0
+## 0.4.2
 
 - Continued development from the 0.3.0 baseline to preserve the established HID/controller command path.
 - Added four additional trigger presets: soft resistance, maximum resistance, spring resistance and double pulse.
