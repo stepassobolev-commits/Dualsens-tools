@@ -19,7 +19,7 @@
     </Border>
     <StackPanel><TextBlock Text="DualSense tools" FontSize="28" FontWeight="Bold"/><TextBlock Text="Панель управления и тестирования DualSense" Foreground="#FF9AAAC5" Margin="0,4,0,0"/></StackPanel>
    </StackPanel>
-   <Border Grid.Column="1" Background="#FF18243A" CornerRadius="12" Padding="14,9" VerticalAlignment="Center"><TextBlock Text="BUILD 0.3.0 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center"><ComboBox x:Name="ThemeSelector" Width="145" SelectedIndex="0" SelectionChanged="ThemeSelector_SelectionChanged" Margin="0,0,0,8"><ComboBoxItem Content="Синяя тема" Tag="blue"/><ComboBoxItem Content="Фиолетовая тема" Tag="purple"/><ComboBoxItem Content="Зелёная тема" Tag="green"/><ComboBoxItem Content="Красная тема" Tag="red"/></ComboBox><Border Background="#FF18243A" CornerRadius="12" Padding="14,9"><TextBlock Text="BUILD 0.4.0 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border></StackPanel>
   </Grid>
   <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,18,0,14" Padding="16">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -49,7 +49,7 @@
       <WrapPanel>
        <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Выбрать MP3…" Click="SelectMp3_Click" IsEnabled="False"/>
       </WrapPanel>
       <TextBlock Text="Для воспроизведения Windows должен видеть аудиоустройство Wireless Controller." Foreground="#FF7487A8" FontSize="11" TextWrapping="Wrap"/>
      </StackPanel></Border>
@@ -65,7 +65,7 @@
        <Button Tag="NeedsController" Content="Пулемёт" Click="MachineGun_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Пистолет" Click="Pistol_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Дробовик" Click="Shotgun_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Мягкий" Click="TriggerSoft_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Максимальный" Click="TriggerStrong_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Пружина" Click="TriggerSpring_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Двойной импульс" Click="TriggerDoublePulse_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
       </WrapPanel>
      </StackPanel></Border>
@@ -79,7 +79,7 @@
        <Button Tag="NeedsController" Content="Белый" Background="#FFE7ECF7" Foreground="#FF101827" Click="White_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Зелёный" Background="#FF218A52" Click="Green_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Бирюзовый" Background="#FF168A9B" Click="Cyan_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Оранжевый" Background="#FFC36A20" Click="Orange_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Оранжевый" Background="#FFC36A20" Click="Orange_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Розовый" Background="#FFB83B83" Click="Pink_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Жёлтый" Background="#FFD2AE28" Click="Yellow_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Лаймовый" Background="#FF6D9D27" Click="Lime_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Тёплый белый" Background="#FFE9C79C" Foreground="#FF101827" Click="WarmWhite_Click" IsEnabled="False"/>
       </WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
