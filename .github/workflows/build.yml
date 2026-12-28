@@ -16,6 +16,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Create application icon
+        shell: pwsh
+        run: |
+          $encoded = Get-Content "assets/app-icon.ico.b64" -Raw
+          [System.IO.File]::WriteAllBytes("assets/app.ico", [Convert]::FromBase64String($encoded))
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -32,14 +37,14 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: DualSense tools 0.1.0
+          tag_name: v0.2.0
+          name: DualSense tools 0.2.0
           body: |
-            Первая тестовая версия DualSense tools для Windows 10/11 x64.
-            
-            Возможности: интерфейс на русском языке и обнаружение устройств Sony DualSense через Windows.
-            
-            Вибрация, адаптивные триггеры, RGB и динамик пока не реализованы.
-          files: publish/DualSense-tools-Setup-0.1.0.exe
+            Обновлённая тестовая версия DualSense tools для Windows 10/11 x64.
+
+            Возможности: поиск контроллера через HID (USB/Bluetooth), тест стандартной вибрации, эффекты адаптивных триггеров, управление цветом световой панели и LED микрофона.
+
+            Bluetooth поддерживает команды вибрации, триггеров и световой панели. HD-аудиотактильная отдача через WAV в этой версии пока не реализована.
+          files: publish/DualSense-tools-Setup-0.2.0.exe
           fail_on_unmatched_files: true
           make_latest: true
