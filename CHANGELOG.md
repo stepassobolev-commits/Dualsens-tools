@@ -7,7 +7,8 @@
 - Removed the previous reflection-based `bt_initialized` workaround; it did not repair the malformed Bluetooth report.
 - Increased the standard rumble test to maximum motor values.
 - Added strong pulsed motor recoil to the machine-gun profile; press the profile button again or use Stop to turn it off.
-- Bluetooth speaker audio remains under development and is not included as a verified feature in this build.
+- Added an experimental direct Bluetooth audio transport using Opus-encoded DualSense audio reports; it must still be validated on a physical controller.
+- Bluetooth melody playback temporarily releases and reconnects the regular HID controller session to avoid competing output writers.
 
 ## 0.3.0
 
