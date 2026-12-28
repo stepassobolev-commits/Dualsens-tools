@@ -13,8 +13,6 @@ public partial class MainWindow : Window
     private const int DualSenseProductId = 0x0CE6;
     private readonly DispatcherTimer _scanTimer;
     private readonly DispatcherTimer _rumbleTimer;
-    private readonly DispatcherTimer _machineGunRecoilTimer;
-    private bool _machineGunRecoilOn;
     private Dualsense? _controller;
     private bool _refreshing;
     private string? _activeTransport;
@@ -26,10 +24,8 @@ public partial class MainWindow : Window
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         _rumbleTimer.Tick += (_, _) => StopRumble();
-        _machineGunRecoilTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
-        _machineGunRecoilTimer.Tick += (_, _) => ToggleMachineGunPulse();
         Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); };
-        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); _machineGunRecoilTimer.Stop(); DisconnectController(); };
+        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); DisconnectController(); };
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
@@ -128,82 +124,63 @@ public partial class MainWindow : Window
     private void StopRumble()
     {
         _rumbleTimer.Stop();
-        _machineGunRecoilTimer.Stop();
-        _machineGunRecoilOn = false;
         if (_controller?.Working == true)
             try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Вибрация остановлена."; }
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
 
-    private void ApplyTrigger(TriggerType.TriggerModes mode, int[] values, string description)
+    private void ApplyTrigger(TriggerType.TriggerModes mode, int[] values, string description, object sender)
     {
         if (!EnsureConnected()) return;
         try
         {
+            StopRumble();
             _controller!.SetLeftTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
             _controller.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
-            FeedbackText.Text = description + " Отправлено на L2 и R2.";
+            SetSelectedTrigger(sender as System.Windows.Controls.Button);
+            FeedbackText.Text = description + " Режим применён к L2 и R2. Вибромоторы выключены.";
         }
         catch (Exception ex) { FeedbackText.Text = "Ошибка триггеров: " + ex.Message; }
     }
 
+    private void SetSelectedTrigger(System.Windows.Controls.Button? selected)
+    {
+        string[] names = { "ResistanceButton", "PulseButton", "BowButton", "MachineGunButton", "PistolButton", "ShotgunButton", "HeavyButton", "TriggerOffButton" };
+        foreach (string name in names)
+        {
+            if (FindName(name) is System.Windows.Controls.Button button)
+            {
+                bool active = ReferenceEquals(button, selected);
+                button.Background = active ? new SolidColorBrush(Color.FromRgb(49, 93, 168)) : new SolidColorBrush(Color.FromRgb(35, 51, 77));
+                button.BorderBrush = active ? new SolidColorBrush(Color.FromRgb(120, 170, 255)) : new SolidColorBrush(Color.FromRgb(59, 82, 117));
+                button.BorderThickness = active ? new Thickness(2) : new Thickness(1);
+            }
+        }
+    }
+
     private void TriggerResistance_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 180, 0, 0, 0, 0, 0 }, "Равномерное сопротивление.");
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 230, 0, 0, 0, 0, 0 }, "Сильное равномерное сопротивление.", sender);
 
     private void TriggerPulse_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 93, 84, 0, 255, 255, 0, 0 }, "Импульсный эффект.");
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 90, 220, 0, 255, 255, 0, 0 }, "Сильный импульсный эффект.", sender);
 
     private void Bow_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 55, 85, 120, 155, 190, 225 }, "Лук: нарастающее сопротивление при натяжении тетивы.");
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 70, 105, 140, 175, 210, 240 }, "Лук: нарастающее сопротивление при натяжении тетивы.", sender);
 
-    private void MachineGun_Click(object sender, RoutedEventArgs e)
-    {
-        if (!EnsureConnected()) return;
-        if (_machineGunRecoilTimer.IsEnabled)
-        {
-            _machineGunRecoilTimer.Stop();
-            _controller!.SetStandardRumble(0, 0);
-            _machineGunRecoilOn = false;
-            FeedbackText.Text = "Отдача пулемёта остановлена.";
-            return;
-        }
-
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: импульсы адаптивных курков.");
-        _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
-        _machineGunRecoilOn = true;
-        _controller.SetStandardRumble(255, 255);
-        _machineGunRecoilTimer.Interval = TimeSpan.FromMilliseconds(70);
-        _machineGunRecoilTimer.Start();
-        FeedbackText.Text = "Сильная пульсирующая отдача пулемёта включена. Нажми ещё раз или «Остановить», чтобы выключить.";
-    }
-
-    private void ToggleMachineGunPulse()
-    {
-        if (_controller?.Working != true)
-        {
-            _machineGunRecoilTimer.Stop();
-            return;
-        }
-
-        _machineGunRecoilOn = !_machineGunRecoilOn;
-        byte strength = _machineGunRecoilOn ? (byte)255 : (byte)0;
-        _controller.SetStandardRumble(strength, strength);
-        _machineGunRecoilTimer.Interval = _machineGunRecoilOn
-            ? TimeSpan.FromMilliseconds(70)
-            : TimeSpan.FromMilliseconds(35);
-    }
+    private void MachineGun_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 12, 235, 0, 12, 235, 0, 0 }, "Пулемёт: быстрые механические импульсы курка без вибрации корпуса.", sender);
 
     private void Pistol_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 145, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.");
+        ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 205, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.", sender);
 
     private void Shotgun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_A, new[] { 45, 170, 0, 0, 230, 0, 0 }, "Дробовик: сильный импульс.");
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_A, new[] { 35, 220, 0, 0, 240, 0, 0 }, "Дробовик: сильный импульс.", sender);
 
     private void Heavy_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 210, 210, 210, 210, 210, 210 }, "Тяжёлый спуск: сильное сопротивление.");
+        ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 240, 240, 240, 240, 240, 240 }, "Максимальное равномерное сопротивление.", sender);
 
     private void TriggerOff_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Off, new int[7], "Адаптивные триггеры сброшены.");
+        ApplyTrigger(TriggerType.TriggerModes.Off, new int[7], "Адаптивные триггеры сброшены.", sender);
 
     private void SetLight(byte r, byte g, byte b, string name)
     {
