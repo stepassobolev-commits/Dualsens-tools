@@ -79,6 +79,9 @@ public partial class MainWindow : Window
         RightStickValue.Text = $"Правый стик: X {s.RX} • Y {s.RY} • R2 {s.R2}";
         SensorValue.Text = $"Гироскоп: X {ReadAxis(s.gyro, "X", "Pitch")} • Y {ReadAxis(s.gyro, "Y", "Yaw")} • Z {ReadAxis(s.gyro, "Z", "Roll")}\nАкселерометр: X {s.accelerometer.X} • Y {s.accelerometer.Y} • Z {s.accelerometer.Z}";
         InputTestStatus.Text = "Получение данных от DualSense активно.";
+        MainControllerModel.SetControllerState(s);
+        MiniGameControllerModel.SetControllerState(s);
+        TestControllerModel.SetControllerState(s);
 
         if (_gameRunning)
         {
