@@ -1,7 +1,7 @@
 <Window x:Class="DualSenseTools.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="DualSense tools" Height="820" Width="1180" MinHeight="760" MinWidth="1000"
+ Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="820" Width="1180" MinHeight="760" MinWidth="1000"
  WindowStartupLocation="CenterScreen" Background="#FF090D16" Foreground="#FFF4F6FC">
  <Window.Resources>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#FF121A2A"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="20"/><Setter Property="BorderBrush" Value="#FF1F2D45"/><Setter Property="BorderThickness" Value="1"/></Style>
