@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -14,6 +13,8 @@ public partial class MainWindow : Window
     private const int DualSenseProductId = 0x0CE6;
     private readonly DispatcherTimer _scanTimer;
     private readonly DispatcherTimer _rumbleTimer;
+    private readonly DispatcherTimer _machineGunRecoilTimer;
+    private bool _machineGunRecoilOn;
     private Dualsense? _controller;
     private bool _refreshing;
     private string? _activeTransport;
@@ -25,8 +26,10 @@ public partial class MainWindow : Window
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         _rumbleTimer.Tick += (_, _) => StopRumble();
+        _machineGunRecoilTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
+        _machineGunRecoilTimer.Tick += (_, _) => ToggleMachineGunPulse();
         Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); };
-        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); DisconnectController(); };
+        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); _machineGunRecoilTimer.Stop(); DisconnectController(); };
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
@@ -114,7 +117,7 @@ public partial class MainWindow : Window
         try
         {
             _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
-            _controller.SetStandardRumble(190, 255);
+            _controller.SetStandardRumble(255, 255);
             _rumbleTimer.Stop(); _rumbleTimer.Start();
             FeedbackText.Text = "Вибрация запущена.";
         }
@@ -125,6 +128,8 @@ public partial class MainWindow : Window
     private void StopRumble()
     {
         _rumbleTimer.Stop();
+        _machineGunRecoilTimer.Stop();
+        _machineGunRecoilOn = false;
         if (_controller?.Working == true)
             try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Вибрация остановлена."; }
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
@@ -151,8 +156,42 @@ public partial class MainWindow : Window
     private void Bow_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 55, 85, 120, 155, 190, 225 }, "Лук: нарастающее сопротивление при натяжении тетивы.");
 
-    private void MachineGun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: частые импульсы при нажатии.");
+    private void MachineGun_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        if (_machineGunRecoilTimer.IsEnabled)
+        {
+            _machineGunRecoilTimer.Stop();
+            _controller!.SetStandardRumble(0, 0);
+            _machineGunRecoilOn = false;
+            FeedbackText.Text = "Отдача пулемёта остановлена.";
+            return;
+        }
+
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: импульсы адаптивных курков.");
+        _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+        _machineGunRecoilOn = true;
+        _controller.SetStandardRumble(255, 255);
+        _machineGunRecoilTimer.Interval = TimeSpan.FromMilliseconds(70);
+        _machineGunRecoilTimer.Start();
+        FeedbackText.Text = "Сильная пульсирующая отдача пулемёта включена. Нажми ещё раз или «Остановить», чтобы выключить.";
+    }
+
+    private void ToggleMachineGunPulse()
+    {
+        if (_controller?.Working != true)
+        {
+            _machineGunRecoilTimer.Stop();
+            return;
+        }
+
+        _machineGunRecoilOn = !_machineGunRecoilOn;
+        byte strength = _machineGunRecoilOn ? (byte)255 : (byte)0;
+        _controller.SetStandardRumble(strength, strength);
+        _machineGunRecoilTimer.Interval = _machineGunRecoilOn
+            ? TimeSpan.FromMilliseconds(70)
+            : TimeSpan.FromMilliseconds(35);
+    }
 
     private void Pistol_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 145, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.");
@@ -172,10 +211,6 @@ public partial class MainWindow : Window
         try
         {
             _controller!.SetLightbar(r, g, b);
-            // The library drops the Bluetooth lightbar-valid flag after its first report.
-            // Re-arm it so the next HID output report includes the lightbar update bit.
-            if (_controller.ConnectionType == ConnectionType.BT)
-                typeof(Dualsense).GetField("bt_initialized", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(_controller, false);
             FeedbackText.Text = $"Команда цвета «{name}» отправлена. Если цвет не изменился, сообщи об этом вместе с типом подключения.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось изменить подсветку: " + ex.Message; }
@@ -245,6 +280,7 @@ public partial class MainWindow : Window
 
     private void DisconnectController()
     {
+        _machineGunRecoilTimer.Stop();
         try { _controller?.Dispose(); } catch { }
         _controller = null;
     }
