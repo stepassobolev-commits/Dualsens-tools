@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -216,7 +217,27 @@ public partial class MainWindow : Window
             var path = HapticToneGenerator.Create(melody);
             _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
             _controller.SetSpeakerVolume(100);
-            _controller.PlayHaptics(path, 1.0f, 0.65f, 0.65f, true);
+            // Invoke by reflection because published package versions expose different PlayHaptics signatures.
+            var playMethod = typeof(Dualsense).GetMethods()
+                .FirstOrDefault(m => m.Name == "PlayHaptics" && m.GetParameters().Length == 5);
+            if (playMethod is null)
+                throw new NotSupportedException("В установленной версии библиотеки не найден метод PlayHaptics с пятью параметрами.");
+            var floatIndex = 0;
+            var arguments = playMethod.GetParameters().Select(parameter =>
+            {
+                var type = parameter.ParameterType;
+                if (type == typeof(string)) return (object)path;
+                if (type == typeof(float))
+                {
+                    var values = new[] { 1.0f, 0.65f, 0.65f };
+                    return values[Math.Min(floatIndex++, values.Length - 1)];
+                }
+                if (type == typeof(bool)) return true;
+                if (type == typeof(int)) return 1;
+                if (type == typeof(double)) return 1.0;
+                throw new NotSupportedException("Неизвестный параметр PlayHaptics: " + parameter.Name);
+            }).ToArray();
+            playMethod.Invoke(_controller, arguments);
             FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense. Для звука Windows должен видеть устройство Wireless Controller.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести звук: " + ex.Message; }
