@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Continued development from the 0.3.0 baseline to preserve the established HID/controller command path.
+- Added four additional trigger presets: soft resistance, maximum resistance, spring resistance and double pulse.
+- Added pink, yellow, lime and warm-white lightbar colors.
+- Added blue, purple, green and red interface themes.
+- Added MP3 selection and conversion to the WAV format used by the existing USB HD-audio/haptics playback.
+- Added drag-and-drop installer update workflow with confirmation, silent in-place installation and application restart.
+
 ## 0.3.0
 
 - Added additional adaptive-trigger presets: bow draw, machine gun, pistol, shotgun and heavy trigger.
