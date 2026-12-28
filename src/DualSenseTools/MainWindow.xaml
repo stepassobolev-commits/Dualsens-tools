@@ -59,7 +59,7 @@
       <WrapPanel>
        <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Выбрать MP3…" Click="SelectMp3_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/><Button Content="Выбрать MP3…" Click="SelectMp3_Click"/>
       </WrapPanel>
       <TextBlock Text="Для воспроизведения Windows должен видеть аудиоустройство Wireless Controller." Foreground="#FF7487A8" FontSize="11" TextWrapping="Wrap"/>
      </StackPanel></Border>
