@@ -1,7 +1,7 @@
 <Window x:Class="DualSenseTools.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="900" Width="1180" MinHeight="820" MinWidth="1000"
+ Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="920" Width="1180" MinHeight="820" MinWidth="1000"
  WindowStartupLocation="CenterScreen" Background="#FF090D16" Foreground="#FFF4F6FC">
  <Window.Resources>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#FF121A2A"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="18"/><Setter Property="BorderBrush" Value="#FF1F2D45"/><Setter Property="BorderThickness" Value="1"/></Style>
@@ -19,7 +19,7 @@
     </Border>
     <StackPanel><TextBlock Text="DualSense tools" FontSize="28" FontWeight="Bold"/><TextBlock Text="Панель управления и тестирования DualSense" Foreground="#FF9AAAC5" Margin="0,4,0,0"/></StackPanel>
    </StackPanel>
-   <Border Grid.Column="1" Background="#FF18243A" CornerRadius="12" Padding="14,9" VerticalAlignment="Center"><TextBlock Text="BUILD 0.3.0 • WINDOWS" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border>
+   <Border Grid.Column="1" Background="#FF18243A" CornerRadius="12" Padding="14,9" VerticalAlignment="Center"><TextBlock Text="BUILD 0.4.0 • DEVELOPMENT" Foreground="#FF9DBBFF" FontSize="11" FontWeight="Bold"/></Border>
   </Grid>
   <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,18,0,14" Padding="16">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -40,7 +40,7 @@
      </StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Тест моторов" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Проверка обычной вибрации." Foreground="#FF9AAAC5" Margin="0,0,0,10"/>
+      <TextBlock Text="Проверка обычной вибрации. Максимальная мощность моторов — 255/255." Foreground="#FF9AAAC5" Margin="0,0,0,10"/>
       <WrapPanel><Button Tag="NeedsController" Content="Запустить вибрацию" Click="Rumble_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить" Click="StopRumble_Click" IsEnabled="False"/></WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
@@ -57,7 +57,7 @@
     <StackPanel Grid.Column="1" Margin="9,0,0,0">
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="АДАПТИВНЫЕ ТРИГГЕРЫ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Игровые профили L2 / R2" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Профили отправляют разные режимы сопротивления и импульсов на оба курка." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Профили отправляют разные режимы сопротивления и импульсов на оба курка. Кнопка «Пулемёт» включает сильную пульсирующую виброотдачу; повторное нажатие выключает её." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
        <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
@@ -71,7 +71,7 @@
      </StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="ПОДСВЕТКА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Цвет световой панели" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Выбери цвет. Для Bluetooth добавлен повторный флаг обновления панели." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Выбери цвет. Исправлена структура Bluetooth HID-отчёта: флаги управления панелью и правильные позиции RGB-значений." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
        <Button Tag="NeedsController" Content="Синий" Background="#FF2456D8" Click="Blue_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Фиолетовый" Background="#FF7138D5" Click="Purple_Click" IsEnabled="False"/>
@@ -90,6 +90,6 @@
     </StackPanel>
    </Grid>
   </ScrollViewer>
-  <TextBlock Grid.Row="3" Text="DualSense tools • Неофициальный проект • Музыка и HD-аудиотактильная отдача — только USB." Foreground="#FF6F809E" FontSize="11" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+  <TextBlock Grid.Row="3" Text="DualSense tools • Неофициальный проект • Bluetooth-аудио — в разработке." Foreground="#FF6F809E" FontSize="11" HorizontalAlignment="Center" Margin="0,12,0,0"/>
  </Grid>
 </Window>
