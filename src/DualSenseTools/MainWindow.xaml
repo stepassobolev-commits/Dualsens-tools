@@ -43,8 +43,15 @@
      </StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Тест моторов" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Проверка обычной вибрации." Foreground="#FF9AAAC5" Margin="0,0,0,10"/>
-      <WrapPanel><Button Tag="NeedsController" Content="Запустить вибрацию" Click="Rumble_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить" Click="StopRumble_Click" IsEnabled="False"/></WrapPanel>
+      <TextBlock Text="Выбери мотор и настрой его силу отдельно. Диапазон: 0–255." Foreground="#FF9AAAC5" Margin="0,0,0,10"/>
+      <TextBlock Text="ЛЕВЫЙ МОТОР" Style="{StaticResource SectionTitle}"/>
+      <DockPanel Margin="0,5,0,3"><TextBlock Text="Сила" Foreground="#FF9AAAC5" VerticalAlignment="Center"/><TextBlock x:Name="LeftMotorValue" Text="180 / 255" Foreground="#FFEAF0FF" FontWeight="SemiBold" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
+      <Slider x:Name="LeftMotorSlider" Minimum="0" Maximum="255" Value="180" TickFrequency="1" IsMoveToPointEnabled="True" Margin="0,0,0,7" ValueChanged="MotorSlider_ValueChanged"/>
+      <WrapPanel><Button Tag="NeedsController" Content="Запустить левый" Click="StartLeftMotor_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить левый" Click="StopLeftMotor_Click" IsEnabled="False"/></WrapPanel>
+      <TextBlock Text="ПРАВЫЙ МОТОР" Style="{StaticResource SectionTitle}" Margin="0,8,0,0"/>
+      <DockPanel Margin="0,5,0,3"><TextBlock Text="Сила" Foreground="#FF9AAAC5" VerticalAlignment="Center"/><TextBlock x:Name="RightMotorValue" Text="255 / 255" Foreground="#FFEAF0FF" FontWeight="SemiBold" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
+      <Slider x:Name="RightMotorSlider" Minimum="0" Maximum="255" Value="255" TickFrequency="1" IsMoveToPointEnabled="True" Margin="0,0,0,7" ValueChanged="MotorSlider_ValueChanged"/>
+      <WrapPanel><Button Tag="NeedsController" Content="Запустить правый" Click="StartRightMotor_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить правый" Click="StopRightMotor_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить оба" Click="StopRumble_Click" IsEnabled="False"/></WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Text="ДИНАМИК И HD-ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Мелодии и звуковые тесты" Style="{StaticResource SubTitle}"/>
