@@ -41,22 +41,22 @@ jobs:
       - name: Save installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DualSense-tools-Setup-0.5.2
-          path: publish/DualSense-tools-Setup-0.5.2.exe
+          name: DualSense-tools-Setup-0.5.3
+          path: publish/DualSense-tools-Setup-0.5.3.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.5.2' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.5.3' }}
           target_commitish: main
-          name: DualSense tools ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '0.5.2' }}
+          name: DualSense tools ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '0.5.3' }}
           body: |
             Windows 10/11 x64 build.
 
             Source history and earlier project files are preserved in the main branch.
             Bluetooth audio remains experimental and requires testing on a physical controller.
-          files: publish/DualSense-tools-Setup-0.5.2.exe
+          files: publish/DualSense-tools-Setup-0.5.3.exe
           fail_on_unmatched_files: true
           make_latest: true
