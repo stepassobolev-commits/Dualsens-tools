@@ -145,10 +145,12 @@ public sealed class DualSenseModelView : UserControl
                 mesh.TriangleIndices.Add(a); mesh.TriangleIndices.Add(b); mesh.TriangleIndices.Add(a + 1);
                 mesh.TriangleIndices.Add(a + 1); mesh.TriangleIndices.Add(b); mesh.TriangleIndices.Add(b + 1);
             }
-        group.Children.Add(new GeometryModel3D(mesh, material));
+        var model = new GeometryModel3D(mesh, material);
+        group.Children.Add(model);
+        return model;
     }
 
-    private static void AddBox(Model3DGroup group, Point3D c, Vector3D s, Material material)
+    private static GeometryModel3D AddBox(Model3DGroup group, Point3D c, Vector3D s, Material material)
     {
         var p = new[]
         {
@@ -161,7 +163,9 @@ public sealed class DualSenseModelView : UserControl
         foreach (var point in p) mesh.Positions.Add(point);
         int[] faces = {0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5};
         foreach (var index in faces) mesh.TriangleIndices.Add(index);
-        group.Children.Add(new GeometryModel3D(mesh, material));
+        var model = new GeometryModel3D(mesh, material);
+        group.Children.Add(model);
+        return model;
     }
 
     private static void AddCylinder(Model3DGroup group, Point3D c, double radius, double height, Material material)
