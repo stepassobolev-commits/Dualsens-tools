@@ -27,6 +27,10 @@ try {
             UseShellExecute = false,
             CreateNoWindow = true
         };
-        var updaterProcess = Process.Start(start) ?? throw new InvalidOperationException("Не удалось запустить помощник обновления.");
+        Process? updaterProcess = Process.Start(start);
+        if (updaterProcess is null)
+        {
+            throw new InvalidOperationException("Не удалось запустить помощник обновления.");
+        }
     }
 }
