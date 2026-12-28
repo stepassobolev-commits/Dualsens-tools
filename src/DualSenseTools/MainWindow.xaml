@@ -47,7 +47,7 @@
       <TextBlock Text="ДИНАМИК И HD-ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Мелодии и звуковые тесты" Style="{StaticResource SubTitle}"/>
       <TextBlock Text="Звук создаётся внутри приложения и отправляется в DualSense. Доступно по USB; по Bluetooth эта библиотека не передаёт аудио." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
-       <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" Tag="NeedsController" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/>
       </WrapPanel>
