@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -14,6 +15,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _rumbleTimer;
     private Dualsense? _controller;
     private bool _refreshing;
+    private string? _activeTransport;
 
     public MainWindow()
     {
@@ -22,17 +24,8 @@ public partial class MainWindow : Window
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
         _rumbleTimer.Tick += (_, _) => StopRumble();
-        Loaded += async (_, _) =>
-        {
-            await RefreshDevicesAsync();
-            _scanTimer.Start();
-        };
-        Closed += (_, _) =>
-        {
-            _scanTimer.Stop();
-            _rumbleTimer.Stop();
-            DisconnectController();
-        };
+        Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); };
+        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); DisconnectController(); };
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
@@ -43,16 +36,10 @@ public partial class MainWindow : Window
         _refreshing = true;
         try
         {
-            if (_controller?.Working == true)
-            {
-                StatusText.Text = "Контроллер подключён";
-                return;
-            }
-
+            if (_controller?.Working == true) { StatusText.Text = "Контроллер подключён"; return; }
             StatusText.Text = "Поиск DualSense…";
             DetailText.Text = "Проверяем HID-устройства Sony, включая Bluetooth.";
             var devices = await Task.Run(FindDualSenseDevices);
-
             if (devices.Count == 0)
             {
                 StatusText.Text = "Ожидаем контроллер";
@@ -65,19 +52,18 @@ public partial class MainWindow : Window
             }
 
             var device = devices[0];
-            var transport = device.OutputLength >= 500 ? "Bluetooth" : "USB";
+            _activeTransport = device.OutputLength >= 500 ? "Bluetooth" : "USB";
             DeviceName.Text = "Sony DualSense Wireless Controller";
-            ConnectionInfo.Text = $"{transport} • VID 054C • PID {device.ProductId:X4} • HID";
+            ConnectionInfo.Text = $"{_activeTransport} • VID 054C • PID {device.ProductId:X4} • HID";
             DevicePath.Text = device.Path;
-
             try
             {
                 DisconnectController();
                 _controller = new Dualsense(device.Path);
                 _controller.Start();
                 StatusText.Text = "DualSense подключён";
-                DetailText.Text = $"Соединение: {transport}. Приложение готово отправлять команды.";
-                FeedbackText.Text = "Подключение установлено. Можно тестировать вибрацию, триггеры и световую панель.";
+                DetailText.Text = $"Соединение: {_activeTransport}. Приложение готово отправлять команды.";
+                FeedbackText.Text = "Подключение установлено. Доступны вибрация, профили триггеров и подсветка.";
                 SetControlsEnabled(true);
             }
             catch (Exception ex)
@@ -88,44 +74,27 @@ public partial class MainWindow : Window
                 SetControlsEnabled(false);
             }
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = "Ошибка поиска устройств";
-            DetailText.Text = ex.Message;
-            SetControlsEnabled(false);
-        }
+        catch (Exception ex) { StatusText.Text = "Ошибка поиска устройств"; DetailText.Text = ex.Message; SetControlsEnabled(false); }
         finally { _refreshing = false; }
     }
 
-    private static List<ControllerInfo> FindDualSenseDevices()
-    {
-        return DeviceList.Local.GetHidDevices()
+    private static List<ControllerInfo> FindDualSenseDevices() =>
+        DeviceList.Local.GetHidDevices()
             .Where(d => d.VendorID == SonyVendorId && d.ProductID == DualSenseProductId)
             .Select(d => new ControllerInfo(d.DevicePath, d.ProductID, d.GetMaxOutputReportLength()))
-            .GroupBy(d => d.Path, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .ToList();
-    }
+            .GroupBy(d => d.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
 
     private void SetControlsEnabled(bool enabled)
     {
-        RumbleButton.IsEnabled = enabled;
-        StopRumbleButton.IsEnabled = enabled;
         foreach (var button in FindVisualButtons(this))
-        {
-            if (button.Name != "RumbleButton" && button.Name != "StopRumbleButton" && button.Name != "RefreshButton")
-            {
-                if (button.Content?.ToString() is "Сопротивление" or "Импульс" or "Сбросить" or "Синий" or "Фиолетовый" or "Красный" or "Белый" or "Включить LED микрофона" or "Выключить LED")
-                    button.IsEnabled = enabled;
-            }
-        }
+            if (button.Tag?.ToString() == "NeedsController") button.IsEnabled = enabled;
     }
 
     private static IEnumerable<System.Windows.Controls.Button> FindVisualButtons(DependencyObject parent)
     {
-        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
-            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            var child = VisualTreeHelper.GetChild(parent, i);
             if (child is System.Windows.Controls.Button button) yield return button;
             foreach (var nested in FindVisualButtons(child)) yield return nested;
         }
@@ -145,65 +114,69 @@ public partial class MainWindow : Window
         {
             _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
             _controller.SetStandardRumble(190, 255);
-            _rumbleTimer.Stop();
-            _rumbleTimer.Start();
-            FeedbackText.Text = "Команда вибрации отправлена. Тест завершится автоматически.";
+            _rumbleTimer.Stop(); _rumbleTimer.Start();
+            FeedbackText.Text = "Вибрация запущена.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось запустить вибрацию: " + ex.Message; }
     }
 
     private void StopRumble_Click(object sender, RoutedEventArgs e) => StopRumble();
-
     private void StopRumble()
     {
         _rumbleTimer.Stop();
         if (_controller?.Working == true)
-        {
             try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Вибрация остановлена."; }
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
-        }
     }
 
-    private void TriggerResistance_Click(object sender, RoutedEventArgs e)
+    private void ApplyTrigger(TriggerType.TriggerModes mode, int[] values, string description)
     {
         if (!EnsureConnected()) return;
         try
         {
-            _controller!.SetLeftTrigger(TriggerType.TriggerModes.Rigid, 0, 180, 0, 0, 0, 0, 0);
-            _controller.SetRightTrigger(TriggerType.TriggerModes.Rigid, 0, 180, 0, 0, 0, 0, 0);
-            FeedbackText.Text = "Профиль сопротивления отправлен на L2 и R2.";
+            _controller!.SetLeftTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            _controller.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            FeedbackText.Text = description + " Отправлено на L2 и R2.";
         }
         catch (Exception ex) { FeedbackText.Text = "Ошибка триггеров: " + ex.Message; }
     }
 
-    private void TriggerPulse_Click(object sender, RoutedEventArgs e)
-    {
-        if (!EnsureConnected()) return;
-        try
-        {
-            _controller!.SetLeftTrigger(TriggerType.TriggerModes.Pulse_AB, 93, 84, 0, 255, 255, 0, 0);
-            _controller.SetRightTrigger(TriggerType.TriggerModes.Pulse_AB, 93, 84, 0, 255, 255, 0, 0);
-            FeedbackText.Text = "Импульсный эффект отправлен на оба адаптивных триггера.";
-        }
-        catch (Exception ex) { FeedbackText.Text = "Ошибка триггеров: " + ex.Message; }
-    }
+    private void TriggerResistance_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 180, 0, 0, 0, 0, 0 }, "Равномерное сопротивление.");
 
-    private void TriggerOff_Click(object sender, RoutedEventArgs e)
-    {
-        if (!EnsureConnected()) return;
-        try
-        {
-            _controller!.SetLeftTrigger(TriggerType.TriggerModes.Off, 0, 0, 0, 0, 0, 0, 0);
-            _controller.SetRightTrigger(TriggerType.TriggerModes.Off, 0, 0, 0, 0, 0, 0, 0);
-            FeedbackText.Text = "Адаптивные триггеры сброшены.";
-        }
-        catch (Exception ex) { FeedbackText.Text = ex.Message; }
-    }
+    private void TriggerPulse_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 93, 84, 0, 255, 255, 0, 0 }, "Импульсный эффект.");
+
+    private void Bow_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 55, 85, 120, 155, 190, 225 }, "Лук: нарастающее сопротивление при натяжении тетивы.");
+
+    private void MachineGun_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: частые импульсы при нажатии.");
+
+    private void Pistol_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 145, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.");
+
+    private void Shotgun_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Pulse_A, new[] { 45, 170, 0, 0, 230, 0, 0 }, "Дробовик: сильный импульс.");
+
+    private void Heavy_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 210, 210, 210, 210, 210, 210 }, "Тяжёлый спуск: сильное сопротивление.");
+
+    private void TriggerOff_Click(object sender, RoutedEventArgs e) =>
+        ApplyTrigger(TriggerType.TriggerModes.Off, new int[7], "Адаптивные триггеры сброшены.");
 
     private void SetLight(byte r, byte g, byte b, string name)
     {
         if (!EnsureConnected()) return;
-        try { _controller!.SetLightbar(r, g, b); FeedbackText.Text = $"Цвет световой панели изменён: {name}."; }
+        try
+        {
+            _controller!.SetLightbar(r, g, b);
+            // The library drops the Bluetooth lightbar-valid flag after its first report.
+            // Re-arm it so the next HID output report includes the lightbar update bit.
+            if (_controller.ConnectionType == ConnectionType.BT)
+                typeof(Dualsense).GetField("bt_initialized", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(_controller, false);
+            FeedbackText.Text = $"Команда цвета «{name}» отправлена. Если цвет не изменился, сообщи об этом вместе с типом подключения.";
+        }
         catch (Exception ex) { FeedbackText.Text = "Не удалось изменить подсветку: " + ex.Message; }
     }
 
@@ -211,6 +184,9 @@ public partial class MainWindow : Window
     private void Purple_Click(object sender, RoutedEventArgs e) => SetLight(150, 55, 255, "фиолетовый");
     private void Red_Click(object sender, RoutedEventArgs e) => SetLight(255, 45, 55, "красный");
     private void White_Click(object sender, RoutedEventArgs e) => SetLight(235, 240, 255, "белый");
+    private void Green_Click(object sender, RoutedEventArgs e) => SetLight(35, 220, 110, "зелёный");
+    private void Cyan_Click(object sender, RoutedEventArgs e) => SetLight(0, 210, 230, "бирюзовый");
+    private void Orange_Click(object sender, RoutedEventArgs e) => SetLight(255, 125, 20, "оранжевый");
 
     private void MicOn_Click(object sender, RoutedEventArgs e)
     {
@@ -218,12 +194,32 @@ public partial class MainWindow : Window
         try { _controller!.SetMicrophoneLED(LED.MicrophoneLED.ON); FeedbackText.Text = "Индикатор микрофона включён."; }
         catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
-
     private void MicOff_Click(object sender, RoutedEventArgs e)
     {
         if (!EnsureConnected()) return;
         try { _controller!.SetMicrophoneLED(LED.MicrophoneLED.OFF); FeedbackText.Text = "Индикатор микрофона выключен."; }
         catch (Exception ex) { FeedbackText.Text = ex.Message; }
+    }
+
+    private void PlayMelody_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        if (_controller!.ConnectionType != ConnectionType.USB)
+        {
+            FeedbackText.Text = "Музыка через динамик и HD-вибрация этой библиотекой поддерживаются только по USB. Подключи DualSense кабелем.";
+            return;
+        }
+        try
+        {
+            var button = (System.Windows.Controls.Button)sender;
+            var melody = button.Tag?.ToString() ?? "chime";
+            var path = HapticToneGenerator.Create(melody);
+            _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
+            _controller.SetSpeakerVolume(100);
+            _controller.PlayHaptics(path, 1.0f, 0.65f, 0.65f, true);
+            FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense. Для звука Windows должен видеть устройство Wireless Controller.";
+        }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести звук: " + ex.Message; }
     }
 
     private void DisconnectController()
@@ -233,4 +229,45 @@ public partial class MainWindow : Window
     }
 
     private sealed record ControllerInfo(string Path, int ProductId, int OutputLength);
+}
+
+internal static class HapticToneGenerator
+{
+    private const int SampleRate = 48000;
+
+    public static string Create(string melody)
+    {
+        var notes = melody switch
+        {
+            "arcade" => new[] { (784d, 0.14), (988d, 0.14), (1175d, 0.14), (1568d, 0.28), (1175d, 0.14), (1568d, 0.35) },
+            "alarm" => new[] { (880d, 0.18), (660d, 0.18), (880d, 0.18), (660d, 0.18), (1046d, 0.32) },
+            _ => new[] { (523.25d, 0.20), (659.25d, 0.20), (783.99d, 0.20), (1046.5d, 0.38), (783.99d, 0.20), (1046.5d, 0.38) }
+        };
+        var path = Path.Combine(Path.GetTempPath(), "DualSenseTools-" + melody + ".wav");
+        using var stream = File.Create(path);
+        using var writer = new BinaryWriter(stream);
+        int totalSamples = notes.Sum(n => (int)(n.Item2 * SampleRate + 0.08 * SampleRate));
+        int dataBytes = totalSamples * 2 * sizeof(float);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+        writer.Write(36 + dataBytes);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVE"));
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("fmt "));
+        writer.Write(16); writer.Write((short)3); writer.Write((short)2);
+        writer.Write(SampleRate); writer.Write(SampleRate * 8); writer.Write((short)8); writer.Write((short)32);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes("data")); writer.Write(dataBytes);
+        foreach (var note in notes)
+        {
+            int count = (int)(note.Item2 * SampleRate);
+            for (int i = 0; i < count; i++)
+            {
+                double t = (double)i / SampleRate;
+                float envelope = (float)Math.Min(1, Math.Min(i / 5000.0, (count - i) / 7000.0));
+                float sample = (float)(Math.Sin(2 * Math.PI * note.Item1 * t) * 0.28 * envelope);
+                writer.Write(sample); writer.Write(sample);
+            }
+            int silence = (int)(0.08 * SampleRate);
+            for (int i = 0; i < silence; i++) { writer.Write(0f); writer.Write(0f); }
+        }
+        return path;
+    }
 }
