@@ -19,6 +19,9 @@
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
+    <PackageReference Include="HidApi.Net" Version="1.2.0" />
+    <PackageReference Include="hidapi-VC.Redist" Version="0.15.0" />
+    <PackageReference Include="OpusSharp" Version="1.6.1" />
 
   </ItemGroup>
 </Project>
