@@ -6,7 +6,10 @@
 - Corrected the Bluetooth DualSense output report header, sequence/tag bytes, lightbar/player-LED flags, RGB field offsets and CRC placement.
 - Removed the previous reflection-based `bt_initialized` workaround; it did not repair the malformed Bluetooth report.
 - Increased the standard rumble test to maximum motor values.
-- Added strong pulsed motor recoil to the machine-gun profile; press the profile button again or use Stop to turn it off.
+- Changed the machine-gun profile to adaptive-trigger pulses only; it no longer activates the controller vibration motors.
+- Hardened the controller output lifecycle by removing the unused input polling thread and serializing output writes/disposal.
+- Corrected USB lightbar report fields and valid flags; RGB values now occupy the documented common-report offsets.
+- Added a visible selected-state highlight for the active trigger profile.
 - Added an experimental direct Bluetooth audio transport using Opus-encoded DualSense audio reports; it must still be validated on a physical controller.
 - Bluetooth melody playback temporarily releases and reconnects the regular HID controller session to avoid competing output writers.
 
