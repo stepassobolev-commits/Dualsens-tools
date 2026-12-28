@@ -2,7 +2,7 @@ name: Build and publish Windows installer
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, development-0.3.0 ]
   workflow_dispatch:
 
 concurrency:
@@ -39,14 +39,14 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.0
-          name: DualSense tools 0.3.0
+          tag_name: v0.4.0
+          name: DualSense tools 0.4.0
           body: |
-            Версия 0.3.0 для Windows 10/11 x64.
+            Версия 0.4.0 для Windows 10/11 x64.
 
             Добавлены дополнительные профили адаптивных триггеров (лук, пулемёт, пистолет, дробовик, тяжёлый спуск), дополнительные цвета световой панели и синтезированные мелодии для динамика/HD-аудиотактильного канала.
 
             Музыка и HD-аудиотактильная отдача доступны по USB; воспроизведение по Bluetooth не поддерживается используемой библиотекой. Исправлен повторный флаг обновления световой панели для Bluetooth.
-          files: publish/DualSense-tools-Setup-0.3.0.exe
+          files: publish/DualSense-tools-Setup-0.4.0.exe
           fail_on_unmatched_files: true
           make_latest: true
