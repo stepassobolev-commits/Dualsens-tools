@@ -1,4 +1,4 @@
-name: Build Windows installer
+name: Build and publish Windows installer
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -20,15 +20,24 @@ jobs:
           dotnet-version: 8.0.x
       - name: Restore
         run: dotnet restore DualSenseTools.sln
-      - name: Publish
+      - name: Publish application
         run: dotnet publish src/DualSenseTools/DualSenseTools.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish/app
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
-        run: iscc installer/DualSenseTools.iss
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
+        run: iscc DualSenseTools.iss
+        working-directory: installer
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
         with:
-          name: DualSense-tools-Setup-0.1.0
-          path: publish/DualSense-tools-Setup-0.1.0.exe
-          if-no-files-found: error
+          tag_name: v0.1.0
+          name: DualSense tools 0.1.0
+          body: |
+            Первая тестовая версия DualSense tools для Windows 10/11 x64.
+            
+            Возможности: интерфейс на русском языке и обнаружение устройств Sony DualSense через Windows.
+            
+            Вибрация, адаптивные триггеры, RGB и динамик пока не реализованы.
+          files: publish/DualSense-tools-Setup-0.1.0.exe
+          fail_on_unmatched_files: true
+          make_latest: true
