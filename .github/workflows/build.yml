@@ -41,8 +41,8 @@ jobs:
       - name: Save installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DualSense-tools-Setup-0.5.1
-          path: publish/DualSense-tools-Setup-0.5.1.exe
+          name: DualSense-tools-Setup-0.5.2
+          path: publish/DualSense-tools-Setup-0.5.2.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub release
@@ -56,6 +56,6 @@ jobs:
 
             Source history and earlier project files are preserved in the main branch.
             Bluetooth audio remains experimental and requires testing on a physical controller.
-          files: publish/DualSense-tools-Setup-0.5.1.exe
+          files: publish/DualSense-tools-Setup-0.5.2.exe
           fail_on_unmatched_files: true
           make_latest: true
