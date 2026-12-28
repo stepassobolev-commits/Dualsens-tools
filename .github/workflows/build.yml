@@ -2,7 +2,7 @@ name: Build and publish Windows installer
 
 on:
   push:
-    branches: [ main, development-0.3.0 ]
+    tags: [ "v0.5.*" ]
   workflow_dispatch:
 
 concurrency:
@@ -39,14 +39,14 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.0
-          name: DualSense tools 0.5.0
+          tag_name: ${{ github.ref_name }}
+          name: DualSense tools ${{ github.ref_name }}
           body: |
-            Версия 0.5.0 для Windows 10/11 x64.
+            Версия ${{ github.ref_name }} для Windows 10/11 x64.
 
             Новая версия на базе проверенной основы 0.3.0: добавлены дополнительные профили адаптивных триггеров, новые цвета световой панели, цветовые темы интерфейса, импорт MP3 с преобразованием для USB HD-аудио/тактильного канала и установка обновления перетаскиванием EXE-файла в окно программы.
 
             MP3 и HD-аудиотактильное воспроизведение требуют USB-подключения. Совместимость и работа на конкретном контроллере требуют отдельной проверки.
-          files: publish/DualSense-tools-Setup-0.5.0.exe
+          files: publish/DualSense-tools-Setup-0.5.1.exe
           fail_on_unmatched_files: true
           make_latest: true
