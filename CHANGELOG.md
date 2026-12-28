@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 (development)
+
+- Corrected the Bluetooth output CRC32 seed/final inversion and shifted adaptive-trigger payloads to their proper Bluetooth offsets.
+- Added synchronized vibration accents to Bluetooth melodies, using the same HID session as the speaker stream and restoring the active trigger profile after playback.
+- Prefer the supported USB HID interface when both USB and Bluetooth paths are enumerated, and display the actual HID open exception instead of assuming Steam is responsible.
+- Guarded USB HD-haptics playback when the Windows Wireless Controller audio endpoint is unavailable.
+
 ## 0.4.0 (development)
 
 - Replaced the prebuilt NuGet API dependency with a locally maintained source project so Bluetooth HID output reports can be corrected and audited.
