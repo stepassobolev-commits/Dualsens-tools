@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using Wujek_Dualsense_API;
 
 namespace DualSenseTools;
 
@@ -61,6 +62,10 @@ public sealed class DualSenseModelView : UserControl
     private Point _lastPoint;
     private bool _dragging;
     private ControllerPalette _palette = ControllerPalettes.All[0];
+    private readonly List<GeometryModel3D> _faceButtons = new();
+    private readonly List<GeometryModel3D> _dpad = new();
+    private GeometryModel3D? _leftStickCap, _rightStickCap, _leftShoulder, _rightShoulder;
+    private Material? _activeMaterial, _inactiveMaterial;
 
     public DualSenseModelView()
     {
@@ -93,33 +98,33 @@ public sealed class DualSenseModelView : UserControl
         var buttons = Material(palette.Buttons);
         var accent = Material(palette.Accent);
         var stick = Material(palette.Stick);
+        _activeMaterial = Material(palette.Accent);
+        _inactiveMaterial = Material(palette.Buttons);
+        _faceButtons.Clear(); _dpad.Clear();
 
         AddSphere(root, new Point3D(0, -0.02, 0), new Vector3D(1.48, .55, .28), shell);
         AddSphere(root, new Point3D(-1.02, -.49, -.02), new Vector3D(.43, .73, .26), shell);
         AddSphere(root, new Point3D(1.02, -.49, -.02), new Vector3D(.43, .73, .26), shell);
         AddBox(root, new Point3D(0, .22, .245), new Vector3D(.72, .43, .035), center);
-        AddBox(root, new Point3D(-.99, .56, .02), new Vector3D(.68, .14, .28), shell);
-        AddBox(root, new Point3D(.99, .56, .02), new Vector3D(.68, .14, .28), shell);
+        _leftShoulder = AddBox(root, new Point3D(-.99, .56, .02), new Vector3D(.68, .14, .28), shell);
+        _rightShoulder = AddBox(root, new Point3D(.99, .56, .02), new Vector3D(.68, .14, .28), shell);
         // D-pad
-        AddBox(root, new Point3D(-.91, .03, .255), new Vector3D(.13, .43, .07), buttons);
-        AddBox(root, new Point3D(-.91, .03, .26), new Vector3D(.43, .13, .075), buttons);
+        _dpad.Add(AddBox(root, new Point3D(-.91, .03, .255), new Vector3D(.13, .43, .07), buttons));
+        _dpad.Add(AddBox(root, new Point3D(-.91, .03, .26), new Vector3D(.43, .13, .075), buttons));
         // Face buttons
-        AddSphere(root, new Point3D(.91, .25, .26), new Vector3D(.105,.105,.055), accent);
-        AddSphere(root, new Point3D(1.12, .04, .26), new Vector3D(.105,.105,.055), buttons);
-        AddSphere(root, new Point3D(.70, .04, .26), new Vector3D(.105,.105,.055), buttons);
-        AddSphere(root, new Point3D(.91, -.17, .26), new Vector3D(.105,.105,.055), buttons);
+        _faceButtons.Add(AddSphere(root, new Point3D(.91, .25, .26), new Vector3D(.105,.105,.055), buttons)); // triangle\n        _faceButtons.Add(AddSphere(root, new Point3D(1.12, .04, .26), new Vector3D(.105,.105,.055), buttons)); // circle\n        _faceButtons.Add(AddSphere(root, new Point3D(.70, .04, .26), new Vector3D(.105,.105,.055), buttons)); // square\n        _faceButtons.Add(AddSphere(root, new Point3D(.91, -.17, .26), new Vector3D(.105,.105,.055), buttons)); // cross
         // Analog sticks and caps
         AddCylinder(root, new Point3D(-.43, -.31, .27), .16, .15, stick);
         AddCylinder(root, new Point3D(.43, -.31, .27), .16, .15, stick);
-        AddSphere(root, new Point3D(-.43, -.31, .37), new Vector3D(.16,.16,.07), buttons);
-        AddSphere(root, new Point3D(.43, -.31, .37), new Vector3D(.16,.16,.07), buttons);
+        _leftStickCap = AddSphere(root, new Point3D(-.43, -.31, .37), new Vector3D(.16,.16,.07), buttons);
+        _rightStickCap = AddSphere(root, new Point3D(.43, -.31, .37), new Vector3D(.16,.16,.07), buttons);
         AddSphere(root, new Point3D(0, -.02, .30), new Vector3D(.09,.07,.035), accent);
         AddBox(root, new Point3D(0, .55, .10), new Vector3D(.55,.08,.18), center);
         InvalidateVisual();
     }
 
     private static Material Material(Color c) => new DiffuseMaterial(new SolidColorBrush(c));
-    private static void AddSphere(Model3DGroup group, Point3D center, Vector3D scale, Material material)
+    private static GeometryModel3D AddSphere(Model3DGroup group, Point3D center, Vector3D scale, Material material)
     {
         const int slices = 24, stacks = 14;
         var mesh = new MeshGeometry3D();
@@ -176,6 +181,20 @@ public sealed class DualSenseModelView : UserControl
             mesh.TriangleIndices.Add(a+1); mesh.TriangleIndices.Add(b); mesh.TriangleIndices.Add(b+1);
         }
         group.Children.Add(new GeometryModel3D(mesh, material));
+    }
+
+    public void SetControllerState(State state)
+    {
+        if (_activeMaterial is null || _inactiveMaterial is null) return;
+        bool[] face = { state.triangle, state.circle, state.square, state.cross };
+        for (int i = 0; i < _faceButtons.Count; i++)
+            _faceButtons[i].Material = face[i] ? _activeMaterial : _inactiveMaterial;
+        bool dpadActive = state.DpadUp || state.DpadDown || state.DpadLeft || state.DpadRight;
+        foreach (var part in _dpad) part.Material = dpadActive ? _activeMaterial : _inactiveMaterial;
+        if (_leftStickCap is not null) _leftStickCap.Material = state.L3 ? _activeMaterial : _inactiveMaterial;
+        if (_rightStickCap is not null) _rightStickCap.Material = state.R3 ? _activeMaterial : _inactiveMaterial;
+        if (_leftShoulder is not null) _leftShoulder.Material = state.L1 || state.L2 > 20 ? _activeMaterial : Material(_palette.Shell);
+        if (_rightShoulder is not null) _rightShoulder.Material = state.R1 || state.R2 > 20 ? _activeMaterial : Material(_palette.Shell);
     }
 
     private void OnMouseDown(object sender, MouseButtonEventArgs e)
