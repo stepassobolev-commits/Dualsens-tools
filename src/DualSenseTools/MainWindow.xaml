@@ -1,4 +1,4 @@
-<Window x:Class="DualSenseTools.MainWindow"
+<Window x:Class="DualSenseTools.MainWindow" AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="900" Width="1180" MinHeight="820" MinWidth="1000"
@@ -90,6 +90,6 @@
     </StackPanel>
    </Grid>
   </ScrollViewer>
-  <TextBlock Grid.Row="3" Text="DualSense tools • Неофициальный проект • Музыка и HD-аудиотактильная отдача — только USB." Foreground="#FF6F809E" FontSize="11" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+  <TextBlock Grid.Row="3" Text="DualSense tools • Перетащи сюда DualSense-tools-Setup-*.exe, чтобы обновить программу без ручного удаления." Foreground="#FF6F809E" FontSize="11" HorizontalAlignment="Center" Margin="0,12,0,0"/>
  </Grid>
 </Window>
