@@ -8,6 +8,7 @@
 - Added blue, purple, green and red interface themes.
 - Added MP3 selection and conversion to the WAV format used by the existing USB HD-audio/haptics playback.
 - Added drag-and-drop installer update workflow with confirmation, silent in-place installation and application restart.
+- Fixed a compile error in the updater process launch.
 
 ## 0.3.0
 
