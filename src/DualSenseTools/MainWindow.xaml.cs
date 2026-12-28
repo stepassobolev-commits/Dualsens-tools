@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -27,6 +28,38 @@ public partial class MainWindow : Window
         _rumbleTimer.Tick += (_, _) => StopRumble();
         Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); };
         Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); DisconnectController(); };
+    }
+
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Window_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+        var installer = files.FirstOrDefault(p => Path.GetFileName(p).StartsWith("DualSense-tools-Setup-", StringComparison.OrdinalIgnoreCase)
+            && Path.GetExtension(p).Equals(".exe", StringComparison.OrdinalIgnoreCase));
+        if (installer is null)
+        {
+            MessageBox.Show(this, "Перетащи сюда установщик DualSense-tools-Setup-*.exe.", "Обновление", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var answer = MessageBox.Show(this,
+            "Установщик будет запущен от имени администратора, программа закроется и обновится поверх текущей версии. Продолжить?",
+            "Обновление DualSense tools", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            InstallerUpdater.Start(installer, Environment.ProcessId);
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Не удалось запустить обновление: " + ex.Message, "Ошибка обновления", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
