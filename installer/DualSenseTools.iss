@@ -1,5 +1,5 @@
 #define MyAppName "DualSense tools"
-#define MyAppVersion "0.4.2"
+#define MyAppVersion "0.5.0"
 #define MyAppPublisher "DualSense tools"
 #define MyAppExeName "DualSenseTools.exe"
 
