@@ -16,6 +16,10 @@ public partial class MainWindow : Window
     private Dualsense? _controller;
     private bool _refreshing;
     private string? _activeTransport;
+    private TriggerType.TriggerModes _activeTriggerMode = TriggerType.TriggerModes.Off;
+    private int[] _activeTriggerValues = new int[7];
+    private byte _lightRed, _lightGreen, _lightBlue;
+    private bool _hasCustomLight;
 
     public MainWindow()
     {
@@ -61,6 +65,9 @@ public partial class MainWindow : Window
                 DisconnectController();
                 _controller = new Dualsense(device.Path);
                 _controller.Start();
+                _controller.SetLeftTrigger(_activeTriggerMode, _activeTriggerValues[0], _activeTriggerValues[1], _activeTriggerValues[2], _activeTriggerValues[3], _activeTriggerValues[4], _activeTriggerValues[5], _activeTriggerValues[6]);
+                _controller.SetRightTrigger(_activeTriggerMode, _activeTriggerValues[0], _activeTriggerValues[1], _activeTriggerValues[2], _activeTriggerValues[3], _activeTriggerValues[4], _activeTriggerValues[5], _activeTriggerValues[6]);
+                if (_hasCustomLight) _controller.SetLightbar(_lightRed, _lightGreen, _lightBlue);
                 StatusText.Text = "DualSense подключён";
                 DetailText.Text = $"Соединение: {_activeTransport}. Приложение готово отправлять команды.";
                 FeedbackText.Text = "Подключение установлено. Доступны вибрация, профили триггеров и подсветка.";
@@ -187,6 +194,7 @@ public partial class MainWindow : Window
         if (!EnsureConnected()) return;
         try
         {
+            _lightRed = r; _lightGreen = g; _lightBlue = b; _hasCustomLight = true;
             _controller!.SetLightbar(r, g, b);
             FeedbackText.Text = $"Команда цвета «{name}» отправлена. Если цвет не изменился, сообщи об этом вместе с типом подключения.";
         }
@@ -228,19 +236,24 @@ public partial class MainWindow : Window
         StopRumble();
         if (_controller!.ConnectionType == ConnectionType.BT)
         {
-            FeedbackText.Text = "Играет мелодия через динамик и вибромоторы DualSense (Bluetooth).";
+            _scanTimer.Stop();
+            FeedbackText.Text = "Подготавливаем Bluetooth-мелодию со звуком и вибрацией. Текущий профиль триггеров будет восстановлен после воспроизведения.";
+            DisconnectController();
             try
             {
-                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(
-                    melody,
-                    level => _controller?.SetStandardRumble(level, level)));
-                StopRumble();
-                FeedbackText.Text = "Мелодия завершена: звук через динамик, вибрационные акценты синхронно с нотами.";
+                var triggerMode = _activeTriggerMode;
+                var triggerValues = _activeTriggerValues.ToArray();
+                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody, triggerMode, triggerValues));
+                FeedbackText.Text = "Мелодия завершена: звук через динамик и вибрационные акценты через моторы.";
             }
             catch (Exception ex)
             {
-                StopRumble();
                 FeedbackText.Text = "Не удалось воспроизвести Bluetooth-мелодию: " + ex.Message;
+            }
+            finally
+            {
+                await RefreshDevicesAsync();
+                _scanTimer.Start();
             }
             return;
         }
