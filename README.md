@@ -19,3 +19,8 @@ The current USB haptics implementation requires the Windows Wireless Controller 
 ## Build
 
 GitHub Actions restores the projects, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
+
+
+## Third-party code
+
+The locally bundled Wujek Dualsense API source is distributed under GPL-3.0; see `src/DualSenseApi/LICENSE.txt`. Third-party NuGet packages retain their own licenses.
