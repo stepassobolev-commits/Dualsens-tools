@@ -1,15 +1,22 @@
 # DualSense tools
 
-Первая тестовая версия приложения для Windows 10/11.
+Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Что есть в версии 0.1.0
-- Интерфейс на русском языке.
-- Автоматический поиск устройств Sony с USB VID 054C через Windows Plug and Play.
-- Повторная проверка вручную и автоматическая проверка каждые 4 секунды.
-- Установщик Windows (.exe) собирается через GitHub Actions.
+## Version 0.2.0
 
-## Чего пока нет
-Вибрация, адаптивные триггеры, управление RGB, динамик и преобразование музыки в вибрацию ещё не реализованы. Эта версия — стартовая диагностическая сборка, а не полный набор функций.
+- Finds the standard DualSense through HID (USB and Bluetooth), instead of relying on the WMI VID_054C string.
+- Automatically connects to the first detected controller and reconnects when it appears.
+- Sends standard rumble commands.
+- Sends adaptive-trigger effects: resistance, pulse and reset.
+- Changes the lightbar color.
+- Turns the microphone LED on and off.
+- Includes a custom application and installer icon.
+- Russian dark PS-style interface.
 
-## Сборка
-GitHub Actions собирает WPF-приложение под Windows x64, публикует self-contained папку и создаёт установщик Inno Setup. Готовый установщик прикрепляется к запуску workflow как artifact.
+## Bluetooth notes
+
+Bluetooth HID is detected separately from USB by the HID report length. The current controller API supports standard rumble, trigger effects, lightbar and microphone LED over Bluetooth. Full-resolution audio haptics from WAV are USB-only in the current API; they are not advertised as working over Bluetooth.
+
+## Build
+
+GitHub Actions restores the NuGet dependencies, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
