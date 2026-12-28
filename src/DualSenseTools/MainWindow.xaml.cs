@@ -72,6 +72,7 @@ public partial class MainWindow : Window
 
             try
             {
+                DisconnectController();
                 _controller = new Dualsense(0);
                 _controller.Start();
                 StatusText.Text = "DualSense подключён";
