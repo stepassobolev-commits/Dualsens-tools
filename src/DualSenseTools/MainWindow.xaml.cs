@@ -173,8 +173,12 @@ public partial class MainWindow : Window
 
     private void MotorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (LeftMotorValue is not null) LeftMotorValue.Text = $"{(int)LeftMotorSlider.Value} / 255";
-        if (RightMotorValue is not null) RightMotorValue.Text = $"{(int)RightMotorSlider.Value} / 255";
+        if (sender is not Slider slider) return;
+        var value = $"{(int)slider.Value} / 255";
+        if (slider.Name == "LeftMotorSlider" && LeftMotorValue is not null)
+            LeftMotorValue.Text = value;
+        else if (slider.Name == "RightMotorSlider" && RightMotorValue is not null)
+            RightMotorValue.Text = value;
     }
 
     private void StartLeftMotor_Click(object sender, RoutedEventArgs e)
