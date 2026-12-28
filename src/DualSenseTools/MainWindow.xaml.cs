@@ -69,8 +69,8 @@ public partial class MainWindow : Window
             catch (Exception ex)
             {
                 StatusText.Text = "Устройство найдено, но открыть его не удалось";
-                DetailText.Text = "Закрой Steam Input или другую программу, которая могла захватить HID-интерфейс, затем обнови подключение.";
-                FeedbackText.Text = ex.Message;
+                DetailText.Text = "Не удалось открыть HID-интерфейс. Подробная ошибка показана ниже; это не обязательно Steam или другая программа.";
+                FeedbackText.Text = ex.GetType().Name + ": " + ex.Message;
                 SetControlsEnabled(false);
             }
         }
