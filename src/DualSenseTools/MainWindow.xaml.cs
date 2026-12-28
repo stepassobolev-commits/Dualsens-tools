@@ -237,22 +237,43 @@ public partial class MainWindow : Window
         catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
 
-    private void PlayMelody_Click(object sender, RoutedEventArgs e)
+    private async void PlayMelody_Click(object sender, RoutedEventArgs e)
     {
         if (!EnsureConnected()) return;
-        if (_controller!.ConnectionType != ConnectionType.USB)
+        var button = (System.Windows.Controls.Button)sender;
+        var melody = button.Content?.ToString() switch
         {
-            FeedbackText.Text = "Музыка через динамик и HD-вибрация этой библиотекой поддерживаются только по USB. Подключи DualSense кабелем.";
+            "Аркада" => "arcade",
+            "Сигнал" => "alarm",
+            _ => "chime"
+        };
+
+        if (_controller!.ConnectionType == ConnectionType.BT)
+        {
+            FeedbackText.Text = "Подготавливаем Bluetooth-аудиоканал. Контроллер на время мелодии переподключится.";
+            StopRumble();
+            DisconnectController();
+            try
+            {
+                await Task.Run(() => BluetoothAudioPlayer.PlayMelody(melody));
+                FeedbackText.Text = "Bluetooth-аудиопакеты отправлены. Если звук не появился, сообщи об этом — этот режим пока экспериментальный.";
+            }
+            catch (Exception ex)
+            {
+                FeedbackText.Text = "Не удалось воспроизвести мелодию по Bluetooth: " + ex.Message;
+            }
+            finally
+            {
+                await RefreshDevicesAsync();
+            }
             return;
         }
+
         try
         {
-            var button = (System.Windows.Controls.Button)sender;
-            var melody = button.Content?.ToString() switch { "Аркада" => "arcade", "Сигнал" => "alarm", _ => "chime" };
             var path = HapticToneGenerator.Create(melody);
             _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
             _controller.SetSpeakerVolume(100);
-            // Invoke by reflection because published package versions expose different PlayHaptics signatures.
             var playMethod = typeof(Dualsense).GetMethods()
                 .FirstOrDefault(m => m.Name == "PlayHaptics" && m.GetParameters().Length == 5);
             if (playMethod is null)
@@ -273,7 +294,7 @@ public partial class MainWindow : Window
                 throw new NotSupportedException("Неизвестный параметр PlayHaptics: " + parameter.Name);
             }).ToArray();
             playMethod.Invoke(_controller, arguments);
-            FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense. Для звука Windows должен видеть устройство Wireless Controller.";
+            FeedbackText.Text = "Мелодия отправлена в аудиоканал DualSense по USB.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось воспроизвести звук: " + ex.Message; }
     }
