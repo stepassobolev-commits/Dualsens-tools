@@ -11,6 +11,9 @@
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="app.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="HidSharp" Version="2.1.0" />
     <PackageReference Include="Wujek_Dualsense_API" Version="1.6.3" />
