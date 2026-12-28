@@ -2,20 +2,19 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.2.0
+## Version 0.3.0
 
-- Finds the standard DualSense through HID (USB and Bluetooth), instead of relying on the WMI VID_054C string.
-- Automatically connects to the first detected controller and reconnects when it appears.
-- Sends standard rumble commands.
-- Sends adaptive-trigger effects: resistance, pulse and reset.
-- Changes the lightbar color.
-- Turns the microphone LED on and off.
-- Includes a custom application and installer icon.
-- Russian dark PS-style interface.
+- HID discovery and automatic connection over USB/Bluetooth.
+- Standard rumble test.
+- Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
+- Lightbar color presets, including blue, purple, red, white, green, cyan and orange.
+- Bluetooth lightbar update flag is re-armed for subsequent color changes.
+- Generated short melodies for the controller speaker and HD haptics over USB.
+- Microphone LED control.
 
-## Bluetooth notes
+## Audio limitation
 
-Bluetooth HID is detected separately from USB by the HID report length. The current controller API supports standard rumble, trigger effects, lightbar and microphone LED over Bluetooth. Full-resolution audio haptics from WAV are USB-only in the current API; they are not advertised as working over Bluetooth.
+The current Wujek Dualsense API implementation plays WAV audio haptics only when the controller is connected over USB. Windows must expose the controller's "Wireless Controller" audio output device. Audio over Bluetooth is not supported by this library.
 
 ## Build
 
