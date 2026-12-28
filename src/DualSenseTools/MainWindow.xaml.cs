@@ -572,7 +572,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SelectMp3_Click(object sender, RoutedEventArgs e)
+    private async void SelectMp3_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
@@ -585,21 +585,112 @@ public partial class MainWindow : Window
             Multiselect = false
         };
         if (dialog.ShowDialog(this) != true) return;
-
         if (!EnsureConnected()) return;
-        if (_controller!.ConnectionType != ConnectionType.USB)
+
+        StopRumble();
+        var triggerMode = _activeTriggerMode;
+        var triggerValues = _activeTriggerValues.ToArray();
+        var lightR = _lightbarR;
+        var lightG = _lightbarG;
+        var lightB = _lightbarB;
+
+        if (_controller!.ConnectionType == ConnectionType.BT)
         {
-            FeedbackText.Text = "Файл выбран, но воспроизведение MP3 с HD-вибрацией доступно только при подключении DualSense по USB.";
+            _scanTimer.Stop();
+            FeedbackText.Text = "Воспроизводим MP3 по экспериментальному Bluetooth-аудиоканалу. Подключение HID будет временно переключено.";
+            DisconnectController();
+            try
+            {
+                await Task.Run(() => BluetoothAudioPlayer.PlayMp3(dialog.FileName, triggerMode, triggerValues, lightR, lightG, lightB));
+                FeedbackText.Text = "Передача MP3 завершена. Если звук не появился, сообщи об этом — Bluetooth-аудиоканал пока экспериментальный.";
+            }
+            catch (Exception ex)
+            {
+                FeedbackText.Text = "Не удалось воспроизвести MP3 по Bluetooth: " + ex.GetBaseException().Message;
+            }
+            finally
+            {
+                await RefreshDevicesAsync();
+                RestoreControllerOutputState();
+                _scanTimer.Start();
+            }
             return;
         }
 
         try
         {
-            var wavPath = HapticToneGenerator.ConvertMp3ToHapticWav(dialog.FileName);
-            PlayHapticFile(wavPath);
-            FeedbackText.Text = "MP3 преобразован и отправлен в аудиоканал DualSense. Длительность зависит от файла.";
+            _controller.SetVibrationType(Vibrations.VibrationType.Haptic_Feedback);
+            await PlayMp3OverUsbAsync(dialog.FileName);
+            FeedbackText.Text = "MP3 воспроизведён через USB-аудиоканал DualSense.";
         }
-        catch (Exception ex) { FeedbackText.Text = "Не удалось обработать MP3: " + ex.GetBaseException().Message; }
+        catch (Exception ex)
+        {
+            FeedbackText.Text = "Не удалось воспроизвести MP3: " + ex.GetBaseException().Message;
+        }
+        finally
+        {
+            if (_controller?.Working == true)
+            {
+                _controller.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+                _controller.SetStandardRumble(0, 0);
+                _controller.SetLightbar(lightR, lightG, lightB);
+            }
+        }
+    }
+
+    private async Task PlayMp3OverUsbAsync(string path)
+    {
+        var feedbackField = typeof(Dualsense).GetField("hapticFeedback", BindingFlags.Instance | BindingFlags.NonPublic);
+        var feedback = feedbackField?.GetValue(_controller);
+        if (feedback is null)
+            throw new InvalidOperationException("USB HD-аудиоканал не инициализирован. Проверь, что Windows видит устройство Wireless Controller.");
+
+        var setVolume = feedback.GetType().GetMethod("setVolume", BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase)
+            ?? throw new NotSupportedException("В аудиоканале DualSense не найден регулятор громкости.");
+        setVolume.Invoke(feedback, new object[] { 1.0f, 0.8f, 0.8f });
+
+        var provider = feedback.GetType().GetField("bufferedWaveProvider", BindingFlags.Instance | BindingFlags.Public)?.GetValue(feedback)
+            ?? throw new InvalidOperationException("Не найден аудиобуфер DualSense.");
+        provider.GetType().GetMethod("ClearBuffer")?.Invoke(provider, null);
+        var addSamples = provider.GetType().GetMethod("AddSamples", new[] { typeof(byte[]), typeof(int), typeof(int) })
+            ?? throw new NotSupportedException("Не найден метод записи в аудиобуфер DualSense.");
+
+        await Task.Run(() =>
+        {
+            using var reader = new Mp3FileReader(path);
+            ISampleProvider samples = reader.ToSampleProvider();
+            if (samples.WaveFormat.Channels == 1) samples = new MonoToStereoSampleProvider(samples);
+            if (samples.WaveFormat.Channels != 2)
+                throw new NotSupportedException("Поддерживаются MP3 с одним или двумя каналами.");
+            samples = new WdlResamplingSampleProvider(samples, 48000);
+
+            // The controller endpoint expects raw signed 32-bit PCM, 48 kHz, stereo.
+            // Feeding a WAV header or IEEE-float bytes into this PCM buffer produces silence or noise.
+            var floatBuffer = new float[48000]; // half a second of stereo audio
+            int read;
+            while ((read = samples.Read(floatBuffer, 0, floatBuffer.Length)) > 0)
+            {
+                var pcm = new byte[read * sizeof(int)];
+                for (int i = 0; i < read; i++)
+                {
+                    int value = (int)(Math.Clamp(floatBuffer[i], -1f, 1f) * int.MaxValue * 0.78f);
+                    BitConverter.TryWriteBytes(pcm.AsSpan(i * sizeof(int), sizeof(int)), value);
+                }
+                addSamples.Invoke(provider, new object[] { pcm, 0, pcm.Length });
+                if (read == floatBuffer.Length) Thread.Sleep(450);
+            }
+        });
+    }
+
+    private void RestoreControllerOutputState()
+    {
+        if (_controller?.Working != true) return;
+        _controller.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+        _controller.SetStandardRumble(0, 0);
+        _controller.SetLightbar(_lightbarR, _lightbarG, _lightbarB);
+        var v = _activeTriggerValues;
+        _controller.SetLeftTrigger(_activeTriggerMode, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+        _controller.SetRightTrigger(_activeTriggerMode, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
     }
 
     private void PlayHapticFile(string path)
