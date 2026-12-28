@@ -11,6 +11,7 @@ namespace Wujek_Dualsense_API
         private int reportLength = 0;
         private int offset = 0;
         public bool Working { get; private set; } = false;
+        public bool HapticsAvailable => hapticFeedback?.IsAvailable == true;
 
         private byte SpeakerVolume;
         private byte MicrophoneVolume;
@@ -24,7 +25,7 @@ namespace Wujek_Dualsense_API
         private int[] LeftTriggerForces = new int[7];
         private PulseOptions micLedPulse = PulseOptions.Off;
         private Vibrations.VibrationType rumbleMode = Vibrations.VibrationType.Standard_Rumble;
-        private HapticFeedback hapticFeedback;
+        private HapticFeedback? hapticFeedback;
         private Dictionary<string, byte[]> WAV_CACHE = new Dictionary<string, byte[]>();
         private bool bt_initialized = false;
         private byte btOutputSequence = 0;
@@ -133,8 +134,10 @@ namespace Wujek_Dualsense_API
 
         public void PlayHaptics(string PathToWAV, float FileVolumeSpeaker, float fileVolumeLeftActuator, float FileVolumeRightActuator, bool ClearBuffer)
         {
-            if(this.ConnectionType == ConnectionType.USB)
+            if (this.ConnectionType == ConnectionType.USB)
             {
+                if (hapticFeedback?.IsAvailable != true)
+                    throw new InvalidOperationException("Windows audio endpoint Wireless Controller is not available; HD vibration melody cannot start.");
                 new Task(() =>
                 {
                     if (rumbleMode == Vibrations.VibrationType.Haptic_Feedback)
