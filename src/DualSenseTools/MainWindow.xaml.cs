@@ -248,8 +248,10 @@ public partial class MainWindow : Window
             _ => "chime"
         };
 
+        StopRumble();
         if (_controller!.ConnectionType == ConnectionType.BT)
         {
+            _scanTimer.Stop();
             FeedbackText.Text = "Подготавливаем Bluetooth-аудиоканал. Контроллер на время мелодии переподключится.";
             StopRumble();
             DisconnectController();
@@ -265,6 +267,7 @@ public partial class MainWindow : Window
             finally
             {
                 await RefreshDevicesAsync();
+                _scanTimer.Start();
             }
             return;
         }
