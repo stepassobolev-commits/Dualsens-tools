@@ -73,7 +73,7 @@ public partial class MainWindow : Window
             try
             {
                 DisconnectController();
-                _controller = new Dualsense(0);
+                _controller = new Dualsense(device.Path);
                 _controller.Start();
                 StatusText.Text = "DualSense подключён";
                 DetailText.Text = $"Соединение: {transport}. Приложение готово отправлять команды.";
