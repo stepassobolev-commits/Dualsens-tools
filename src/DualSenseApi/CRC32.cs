@@ -44,16 +44,16 @@ namespace Wujek_Dualsense_API
             0x616495a3, 0x1663a535, 0x8f6af48f, 0xf86dc419, 0x660951ba, 0x110e612c, 0x88073096, 0xff000000
         };
 
-        private const uint HASH_SEED = 0xeada2d49;
+        private const uint INITIAL_STATE = 0x1525d2b6; // CRC state after the required 0xA2 output seed
 
         public static uint ComputeCRC32(byte[] byteData, int size)
         {
             if (size < 0)
                 throw new ArgumentOutOfRangeException("In ComputeCRC32: the Size is negative.");
-            uint hashResult = HASH_SEED;
+            uint hashResult = INITIAL_STATE;
             for (int i = 0; i < size; ++i)
                 hashResult = ChecksumTableCRC32[(hashResult & 0xFF) ^ byteData[i]] ^ (hashResult >> 8);
-            return hashResult;
+            return ~hashResult;
         }
     }
 }
