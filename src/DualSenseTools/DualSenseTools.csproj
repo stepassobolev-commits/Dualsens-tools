@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DualSenseTools</AssemblyName>
     <RootNamespace>DualSenseTools</RootNamespace>
-    <Version>0.5.3</Version>
+    <Version>0.6.0</Version>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -22,5 +22,6 @@
     <PackageReference Include="HidApi.Net" Version="1.2.0" />
     <PackageReference Include="hidapi-VC.Redist" Version="0.15.0" />
     <PackageReference Include="OpusSharp" Version="1.6.1" />
+    <PackageReference Include="SharpGLTF.Core" Version="1.0.5" />
   </ItemGroup>
 </Project>
