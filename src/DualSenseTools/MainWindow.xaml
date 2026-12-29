@@ -75,11 +75,7 @@
       <WrapPanel>
        <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Лук — натяжение" Click="Bow_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Пулемёт" Click="MachineGun_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Пистолет" Click="Pistol_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Дробовик" Click="Shotgun_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Мягкий" Click="TriggerSoft_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Максимальный" Click="TriggerStrong_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Пружина" Click="TriggerSpring_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Двойной импульс" Click="TriggerDoublePulse_Click" IsEnabled="False"/>
+<Button Tag="NeedsController" Content="Мягкий" Click="TriggerSoft_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Максимальный" Click="TriggerStrong_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Пружина" Click="TriggerSpring_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Двойной импульс" Click="TriggerDoublePulse_Click" IsEnabled="False"/>
        <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
       </WrapPanel>
      </StackPanel></Border>
@@ -109,60 +105,6 @@
     </StackPanel>
    </Grid>
   </ScrollViewer>
-   </TabItem>
-   <TabItem Header="Мини-игры" Background="#FF121A2A">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <Grid Margin="12">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-      <StackPanel Margin="8,4,8,14">
-       <TextBlock Text="ТРЕНИРОВКА РЕАКЦИИ И ADAPTIVE TRIGGERS" Style="{StaticResource SectionTitle}"/>
-       <TextBlock Text="AIM-арена" Style="{StaticResource SubTitle}" FontSize="24"/>
-       <TextBlock Text="Наводи прицел правым стиком. Нажми R2, чтобы выстрелить. Попадание вызывает отдачу DualSense; удержание триггера ощущается через адаптивное сопротивление." Foreground="#FF9AAAC5" TextWrapping="Wrap"/>
-      </StackPanel>
-      <Grid Grid.Row="1">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="10">
-        <Canvas x:Name="AimArena" Height="420" Background="#FF080E19" ClipToBounds="True">
-         <Ellipse x:Name="TargetOuter" Width="62" Height="62" Stroke="#FFFFA34A" StrokeThickness="3" Fill="#22FF7A32"/>
-         <Ellipse x:Name="TargetInner" Width="24" Height="24" Fill="#FFFF6938"/>
-         <Line x:Name="AimHorizontal" X1="0" Y1="0" X2="28" Y2="0" Stroke="#FF70E7FF" StrokeThickness="2"/>
-         <Line x:Name="AimVertical" X1="0" Y1="0" X2="0" Y2="28" Stroke="#FF70E7FF" StrokeThickness="2"/>
-         <Ellipse x:Name="FireWave" Width="30" Height="30" Stroke="#FFFF8A35" StrokeThickness="5" Fill="#33FF4B19" Opacity="0"/>
-         <TextBlock Text="R2 • FIRE" Foreground="#FF7487A8" FontSize="11" Canvas.Left="14" Canvas.Top="14"/>
-        </Canvas>
-       </Border>
-       <StackPanel Grid.Column="1">
-        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><StackPanel><TextBlock Text="ТВОЙ DUALSENSE" Style="{StaticResource SectionTitle}"/><local:DualSenseModelView x:Name="MiniGameControllerModel" Height="150"/></StackPanel></Border>
-        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
-         <StackPanel>
-          <TextBlock Text="РЕЖИМЫ" Style="{StaticResource SectionTitle}"/>
-          <Button Tag="NeedsController" Content="Запустить AIM-тренировку" Click="StartAim_Click" Background="#FF315DA8" IsEnabled="False"/>
-          <Button Tag="NeedsController" Content="Запустить огненный импульс" Click="StartFireTraining_Click" Background="#FF9A4A25" IsEnabled="False"/>
-          <Button Tag="NeedsController" Content="Завершить тренировку" Click="StopGame_Click" IsEnabled="False"/>
-          <TextBlock x:Name="GameStatusText" Text="Подключи DualSense и запусти режим." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,8,0,0"/>
-         </StackPanel>
-        </Border>
-        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
-         <StackPanel>
-          <TextBlock Text="РЕЗУЛЬТАТ" Style="{StaticResource SectionTitle}"/>
-          <TextBlock x:Name="GameScoreText" Text="0" FontSize="34" FontWeight="Bold" Foreground="#FF8CCBFF"/>
-          <TextBlock Text="ПОПАДАНИЯ" Foreground="#FF9AAAC5" FontSize="10"/>
-          <TextBlock x:Name="GameMissText" Text="Промахи: 0" Foreground="#FF9AAAC5" Margin="0,8,0,0"/>
-          <TextBlock x:Name="GameHintText" Text="Правый стик — прицел • R2 — выстрел" Foreground="#FF7487A8" TextWrapping="Wrap" Margin="0,10,0,0"/>
-         </StackPanel>
-        </Border>
-        <Border Style="{StaticResource Card}">
-         <StackPanel>
-          <TextBlock Text="ОЩУЩЕНИЯ DUALSENSE" Style="{StaticResource SectionTitle}"/>
-          <TextBlock Text="• Сопротивление R2 при наведении" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,7,0,0"/>
-          <TextBlock Text="• Короткая виброотдача при выстреле" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
-          <TextBlock Text="• Огненная волна синхронно с нажатием" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
-         </StackPanel>
-        </Border>
-       </StackPanel>
-      </Grid>
-     </Grid>
-    </ScrollViewer>
    </TabItem>
    <TabItem Header="Проверка кнопок" Background="#FF121A2A">
     <ScrollViewer VerticalScrollBarVisibility="Auto">

@@ -7,7 +7,7 @@ Windows 10/11 x64 application for controlling and testing a Sony DualSense contr
 - Replaced the simplified controller illustration with a bundled high-detail GLB DualSense model.
 - Added a smooth render loop for controller tilt and analog-stick movement, with acceleration-sensor input.
 - Added live visual indicators for face buttons, D-pad, sticks, shoulder buttons and triggers.
-- Preserved controller color editions, HID connection, vibration controls, adaptive-trigger profiles, MP3/audio experiments, mini-games and diagnostics from 0.5.x.
+- Preserved controller color editions, HID connection, vibration controls, general adaptive-trigger tests, MP3/audio experiments and diagnostics from 0.5.x.
 - Added the GLB model to the application publish output and installer, so it works without downloading model files at runtime.
 
 The 3D model is provided as geometry with the app's selected color palette and specular highlights. Physical controller testing and further refinement of the 3D interaction remain part of the 0.6.x development cycle.

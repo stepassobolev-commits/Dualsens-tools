@@ -28,13 +28,6 @@ public partial class MainWindow : Window
     private byte _lightbarG;
     private byte _lightbarB;
     private readonly DispatcherTimer _inputTimer;
-    private readonly DispatcherTimer _gamePulseTimer;
-    private bool _gameRunning, _fireTraining, _previousR2, _gameTriggerProfileCaptured;
-    private TriggerType.TriggerModes _gamePreviousTriggerMode;
-    private int[] _gamePreviousTriggerValues = new int[7];
-    private double _targetX = 330, _targetY = 190, _targetVx = 2.8, _targetVy = 1.9;
-    private double _aimX = 320, _aimY = 210, _fireProgress;
-    private int _gameScore, _gameMisses;
 
     public MainWindow()
     {
@@ -51,10 +44,8 @@ public partial class MainWindow : Window
         _rumbleTimer.Tick += (_, _) => StopRumble();
         _inputTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _inputTimer.Tick += (_, _) => UpdateControllerLab();
-        _gamePulseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(125) };
-        _gamePulseTimer.Tick += (_, _) => { _gamePulseTimer.Stop(); if (_controller?.Working == true) _controller.SetStandardRumble(0, 0); };
         Loaded += async (_, _) => { await RefreshDevicesAsync(); _scanTimer.Start(); _inputTimer.Start(); };
-        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); _inputTimer.Stop(); _gamePulseTimer.Stop(); StopGameEffects(false); DisconnectController(); };
+        Closed += (_, _) => { _scanTimer.Stop(); _rumbleTimer.Stop(); _inputTimer.Stop(); DisconnectController(); };
     }
 
     private void UpdateControllerLab()
@@ -80,20 +71,8 @@ public partial class MainWindow : Window
         SensorValue.Text = $"Гироскоп: X {ReadAxis(s.gyro, "X", "Pitch")} • Y {ReadAxis(s.gyro, "Y", "Yaw")} • Z {ReadAxis(s.gyro, "Z", "Roll")}\nАкселерометр: X {s.accelerometer.X} • Y {s.accelerometer.Y} • Z {s.accelerometer.Z}";
         InputTestStatus.Text = "Получение данных от DualSense активно.";
         MainControllerModel.SetControllerState(s);
-        MiniGameControllerModel.SetControllerState(s);
         TestControllerModel.SetControllerState(s);
 
-        if (_gameRunning)
-        {
-            var width = Math.Max(200, AimArena.ActualWidth);
-            var height = Math.Max(200, AimArena.ActualHeight);
-            _aimX = Math.Clamp((s.RX / 255.0) * width, 18, width - 18);
-            _aimY = Math.Clamp((s.RY / 255.0) * height, 18, height - 18);
-            UpdateAimGame(width, height);
-            bool pressed = s.R2 > 40 || s.R2Btn;
-            if (pressed && !_previousR2) ShootAtTarget();
-            _previousR2 = pressed;
-        }
     }
 
     private static string ReadAxis(object sensor, params string[] names)
@@ -116,120 +95,6 @@ public partial class MainWindow : Window
         indicator.BorderBrush = active
             ? new SolidColorBrush(Color.FromRgb(88, 232, 174))
             : new SolidColorBrush(Color.FromRgb(31, 45, 69));
-    }
-
-    private void StartAim_Click(object sender, RoutedEventArgs e) => StartGame(false);
-    private void StartFireTraining_Click(object sender, RoutedEventArgs e) => StartGame(true);
-
-    private void StartGame(bool fireTraining)
-    {
-        if (!EnsureConnected()) return;
-        if (!_gameTriggerProfileCaptured)
-        {
-            _gamePreviousTriggerMode = _activeTriggerMode;
-            _gamePreviousTriggerValues = _activeTriggerValues.ToArray();
-            _gameTriggerProfileCaptured = true;
-        }
-
-        _gameRunning = true;
-        _fireTraining = fireTraining;
-        _previousR2 = false;
-        _gameScore = 0;
-        _gameMisses = 0;
-        _targetX = Math.Max(80, AimArena.ActualWidth * 0.55);
-        _targetY = Math.Max(80, AimArena.ActualHeight * 0.45);
-        _targetVx = fireTraining ? 3.6 : 2.8;
-        _targetVy = fireTraining ? 2.7 : 1.9;
-        GameScoreText.Text = "0";
-        GameMissText.Text = "Промахи: 0";
-        GameStatusText.Text = fireTraining
-            ? "Огненный импульс активен. Нажми R2 — волна появится синхронно с выстрелом."
-            : "AIM-тренировка активна. Наводи правым стиком и нажимай R2.";
-        GameHintText.Text = "Правый стик — прицел • R2 — выстрел";
-        var mode = fireTraining ? TriggerType.TriggerModes.Pulse_A : TriggerType.TriggerModes.Rigid;
-        var values = fireTraining ? new[] { 30, 190, 0, 0, 225, 0, 0 } : new[] { 0, 145, 0, 0, 0, 0, 0 };
-        _controller!.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
-        FeedbackText.Text = "Игровой профиль применён к R2. После завершения предыдущие настройки триггеров восстановятся.";
-    }
-
-    private void UpdateAimGame(double width, double height)
-    {
-        _targetX += _targetVx;
-        _targetY += _targetVy;
-        if (_targetX < 36 || _targetX > width - 36) _targetVx *= -1;
-        if (_targetY < 36 || _targetY > height - 36) _targetVy *= -1;
-        Canvas.SetLeft(TargetOuter, _targetX - 31);
-        Canvas.SetTop(TargetOuter, _targetY - 31);
-        Canvas.SetLeft(TargetInner, _targetX - 12);
-        Canvas.SetTop(TargetInner, _targetY - 12);
-        Canvas.SetLeft(AimHorizontal, _aimX - 14);
-        Canvas.SetTop(AimHorizontal, _aimY);
-        Canvas.SetLeft(AimVertical, _aimX);
-        Canvas.SetTop(AimVertical, _aimY - 14);
-        if (_fireProgress > 0)
-        {
-            _fireProgress = Math.Min(1, _fireProgress + 0.12);
-            var size = 28 + _fireProgress * 150;
-            FireWave.Width = size;
-            FireWave.Height = size;
-            FireWave.Opacity = Math.Max(0, 1 - _fireProgress);
-            Canvas.SetLeft(FireWave, _aimX - size / 2);
-            Canvas.SetTop(FireWave, _aimY - size / 2);
-            if (_fireProgress >= 1) _fireProgress = 0;
-        }
-    }
-
-    private void ShootAtTarget()
-    {
-        if (_controller?.Working != true) return;
-        _fireProgress = 0.01;
-        double distance = Math.Sqrt(Math.Pow(_aimX - _targetX, 2) + Math.Pow(_aimY - _targetY, 2));
-        bool hit = distance <= 43;
-        if (hit)
-        {
-            _gameScore++;
-            GameStatusText.Text = "Попадание! Отличный выстрел.";
-            _targetX = Math.Clamp(_targetX + (_targetX < AimArena.ActualWidth / 2 ? 110 : -110), 40, Math.Max(40, AimArena.ActualWidth - 40));
-            _targetY = Math.Clamp(_targetY + (_targetY < AimArena.ActualHeight / 2 ? 85 : -85), 40, Math.Max(40, AimArena.ActualHeight - 40));
-            _controller.SetRightTrigger(TriggerType.TriggerModes.Pulse_A, 30, 220, 0, 0, 245, 0, 0);
-            _controller.SetStandardRumble(255, 255);
-        }
-        else
-        {
-            _gameMisses++;
-            GameStatusText.Text = "Промах. Попробуй скорректировать прицел.";
-            _controller.SetStandardRumble(90, 130);
-        }
-        GameScoreText.Text = _gameScore.ToString();
-        GameMissText.Text = $"Промахи: {_gameMisses}";
-        _gamePulseTimer.Stop();
-        _gamePulseTimer.Start();
-    }
-
-    private void StopGame_Click(object sender, RoutedEventArgs e) => StopGameEffects(true);
-
-    private void StopGameEffects(bool restoreTrigger)
-    {
-        _gameRunning = false;
-        _fireTraining = false;
-        _previousR2 = false;
-        _fireProgress = 0;
-        if (FireWave is not null) FireWave.Opacity = 0;
-        _gamePulseTimer?.Stop();
-        if (_controller?.Working == true)
-        {
-            _controller.SetStandardRumble(0, 0);
-            if (restoreTrigger && _gameTriggerProfileCaptured)
-            {
-                var v = _gamePreviousTriggerValues;
-                _controller.SetLeftTrigger(_gamePreviousTriggerMode, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-                _controller.SetRightTrigger(_gamePreviousTriggerMode, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-                _activeTriggerMode = _gamePreviousTriggerMode;
-                _activeTriggerValues = v.ToArray();
-            }
-        }
-        _gameTriggerProfileCaptured = false;
-        if (GameStatusText is not null) GameStatusText.Text = "Тренировка завершена. Настройки триггеров восстановлены.";
     }
 
     private void Window_DragOver(object sender, DragEventArgs e)
@@ -439,21 +304,6 @@ public partial class MainWindow : Window
 
     private void TriggerPulse_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 93, 84, 0, 255, 255, 0, 0 }, "Импульсный эффект.");
-
-    private void Bow_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 55, 85, 120, 155, 190, 225 }, "Лук: нарастающее сопротивление при натяжении тетивы.");
-
-    private void MachineGun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: частые импульсы при нажатии.");
-
-    private void Pistol_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 145, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.");
-
-    private void Shotgun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_A, new[] { 45, 170, 0, 0, 230, 0, 0 }, "Дробовик: сильный импульс.");
-
-    private void Heavy_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 210, 210, 210, 210, 210, 210 }, "Тяжёлый спуск: сильное сопротивление.");
 
     private void TriggerSoft_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 85, 0, 0, 0, 0, 0 }, "Мягкое сопротивление.");
@@ -754,7 +604,6 @@ public partial class MainWindow : Window
                 button.BorderBrush = new SolidColorBrush(Darken(palette.Accent, 0.25));
 
         MainControllerModel?.ApplyPalette(palette);
-        MiniGameControllerModel?.ApplyPalette(palette);
         TestControllerModel?.ApplyPalette(palette);
     }
 

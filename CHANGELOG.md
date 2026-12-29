@@ -7,7 +7,8 @@
 - Added interpolated analog-stick movement and live visual indicators for face buttons, D-pad, sticks, shoulder buttons and triggers.
 - Added a render lifecycle that subscribes only while the model view is loaded.
 - Added the model to the self-contained application output and installer; no runtime model download is required.
-- Preserved the existing HID controls, vibration, adaptive-trigger profiles, color editions, diagnostics, mini-games and audio features.
+- Preserved the existing HID controls, vibration, general adaptive-trigger tests, color editions, diagnostics and audio features.
+- Kept the 0.6.0 interface focused on controller setup and diagnostics; the previous target-shooting mini-game is not included.
 - Added explicit CC BY 4.0 attribution for the bundled 3D model.
 
 Note: the 0.6.0 model uses the source mesh geometry with palette-based materials. Physical controller validation and further refinement of independently moving model parts remain future work.
