@@ -66,9 +66,10 @@ jobs:
           body: |
             DualSense tools 0.6.2 — Windows 10/11 x64.
 
-            This release introduces a bundled high-detail DualSense GLB model, smoothed 3D motion,
-            interpolated stick movement, and live visual indicators for face buttons, D-pad,
-            shoulder buttons and triggers. Existing controller controls and diagnostics are retained.
+            This release adds the missing HID input-reading worker, so button, stick and motion state
+            is received continuously. It also introduces PlayStation-inspired left navigation,
+            configurable adaptive-trigger profiles with independent L2/R2 selection, and corrected
+            native GLB axis mapping. Physical controller testing is still required for final validation.
 
             The bundled model is credited to AHarmlessPotato on Sketchfab and redistributed under CC BY 4.0.
             Bluetooth audio remains experimental and requires validation on physical hardware.
