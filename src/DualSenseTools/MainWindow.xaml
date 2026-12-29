@@ -45,6 +45,21 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,4,0,8"/>
         </Style>
+
+        <Style TargetType="TabControl"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/></Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#FF91A0B7"/><Setter Property="Background" Value="#FF111722"/>
+            <Setter Property="Padding" Value="20,11"/><Setter Property="Margin" Value="0,0,8,12"/><Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+                <Border x:Name="tab" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#FF273246" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="tab" Property="Background" Value="#FF1B2C46"/><Setter TargetName="tab" Property="BorderBrush" Value="#FF527DBA"/><Setter Property="Foreground" Value="#FFEAF2FF"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="BorderBrush" Value="#FF405775"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="28">
@@ -99,7 +114,7 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <TabControl Grid.Row="2"><TabItem Header="Настройки"><ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="0.94*"/><ColumnDefinition Width="1.06*"/></Grid.ColumnDefinitions>
 
@@ -235,7 +250,81 @@
                     </Border>
                 </StackPanel>
             </Grid>
-        </ScrollViewer>
+
+        </ScrollViewer></TabItem>
+        <TabItem Header="Проверка контроллера"><ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="0,0,0,8">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,13">
+                    <StackPanel>
+                        <TextBlock Text="ПРОВЕРКА ВВОДА" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="Кнопки и стики" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Нажимай кнопки на настоящем DualSense. На схеме будет подсвечиваться соответствующая кнопка. При каждом новом нажатии контроллер даст короткий тактильный отклик." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+                        <Border Background="#FF0B111B" BorderBrush="#FF27364C" BorderThickness="1" CornerRadius="14" Padding="8">
+                            <Canvas x:Name="ControllerDiagram" Height="268" HorizontalAlignment="Stretch">
+                                <Path Data="M 132,92 C 141,46 180,25 236,33 L 290,45 L 370,45 L 424,33 C 480,25 519,46 528,92 L 566,214 C 574,242 551,254 529,239 L 457,184 L 203,184 L 131,239 C 109,254 86,242 94,214 Z" Fill="#FF202B3B" Stroke="#FF53647A" StrokeThickness="2"/>
+                                <Path Data="M 206,66 C 244,42 416,42 454,66" Stroke="#FF35455D" StrokeThickness="2" Fill="Transparent"/>
+                                <Border x:Name="TestL1" Canvas.Left="147" Canvas.Top="57" Width="80" Height="24" CornerRadius="8" Background="#FF29374B" BorderBrush="#FF60718A" BorderThickness="1"><TextBlock Text="L1" Foreground="#FFDCE6F5" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/></Border>
+                                <Border x:Name="TestR1" Canvas.Left="433" Canvas.Top="57" Width="80" Height="24" CornerRadius="8" Background="#FF29374B" BorderBrush="#FF60718A" BorderThickness="1"><TextBlock Text="R1" Foreground="#FFDCE6F5" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/></Border>
+                                <Border x:Name="TestL2" Canvas.Left="147" Canvas.Top="27" Width="80" Height="22" CornerRadius="8" Background="#FF202A3A" BorderBrush="#FF53647A" BorderThickness="1"><TextBlock Text="L2" Foreground="#FFB9C8DE" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11"/></Border>
+                                <Border x:Name="TestR2" Canvas.Left="433" Canvas.Top="27" Width="80" Height="22" CornerRadius="8" Background="#FF202A3A" BorderBrush="#FF53647A" BorderThickness="1"><TextBlock Text="R2" Foreground="#FFB9C8DE" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11"/></Border>
+                                <Border Canvas.Left="163" Canvas.Top="118" Width="74" Height="74" CornerRadius="12" Background="#FF151E2B" BorderBrush="#FF394A62" BorderThickness="1"/>
+                                <TextBlock x:Name="DpadUp" Canvas.Left="193" Canvas.Top="120" Text="▲" Foreground="#FF9EADC4" FontSize="17"/>
+                                <TextBlock x:Name="DpadDown" Canvas.Left="193" Canvas.Top="167" Text="▼" Foreground="#FF9EADC4" FontSize="17"/>
+                                <TextBlock x:Name="DpadLeft" Canvas.Left="169" Canvas.Top="143" Text="◀" Foreground="#FF9EADC4" FontSize="17"/>
+                                <TextBlock x:Name="DpadRight" Canvas.Left="215" Canvas.Top="143" Text="▶" Foreground="#FF9EADC4" FontSize="17"/>
+                                <Border x:Name="TestLStick" Canvas.Left="245" Canvas.Top="112" Width="58" Height="58" CornerRadius="29" Background="#FF111925" BorderBrush="#FF63758F" BorderThickness="2"/>
+                                <Ellipse x:Name="LeftStickDot" Canvas.Left="266" Canvas.Top="133" Width="16" Height="16" Fill="#FF8CA8D4"/>
+                                <Border x:Name="TestRStick" Canvas.Left="374" Canvas.Top="112" Width="58" Height="58" CornerRadius="29" Background="#FF111925" BorderBrush="#FF63758F" BorderThickness="2"/>
+                                <Ellipse x:Name="RightStickDot" Canvas.Left="395" Canvas.Top="133" Width="16" Height="16" Fill="#FF8CA8D4"/>
+                                <Border x:Name="TestSquare" Canvas.Left="465" Canvas.Top="125" Width="27" Height="27" CornerRadius="13" Background="#FF182333" BorderBrush="#FF63758F" BorderThickness="1"><TextBlock Text="□" Foreground="#FF9CCBFF" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <Border x:Name="TestTriangle" Canvas.Left="497" Canvas.Top="99" Width="27" Height="27" CornerRadius="13" Background="#FF182333" BorderBrush="#FF63758F" BorderThickness="1"><TextBlock Text="△" Foreground="#FF8ACBA8" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <Border x:Name="TestCircle" Canvas.Left="529" Canvas.Top="125" Width="27" Height="27" CornerRadius="13" Background="#FF182333" BorderBrush="#FF63758F" BorderThickness="1"><TextBlock Text="○" Foreground="#FFFF9AAB" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <Border x:Name="TestCross" Canvas.Left="497" Canvas.Top="157" Width="27" Height="27" CornerRadius="13" Background="#FF182333" BorderBrush="#FF63758F" BorderThickness="1"><TextBlock Text="×" Foreground="#FF83D6B2" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <Border x:Name="TestCreate" Canvas.Left="300" Canvas.Top="85" Width="34" Height="19" CornerRadius="7" Background="#FF182333" BorderBrush="#FF52637B" BorderThickness="1"><TextBlock Text="≡" Foreground="#FFBFCDE0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/></Border>
+                                <Border x:Name="TestOptions" Canvas.Left="366" Canvas.Top="85" Width="34" Height="19" CornerRadius="7" Background="#FF182333" BorderBrush="#FF52637B" BorderThickness="1"><TextBlock Text="☰" Foreground="#FFBFCDE0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11"/></Border>
+                                <Border x:Name="TestPS" Canvas.Left="333" Canvas.Top="116" Width="34" Height="25" CornerRadius="10" Background="#FF182333" BorderBrush="#FF52637B" BorderThickness="1"><TextBlock Text="PS" Foreground="#FFBFCDE0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="Bold"/></Border>
+                                <Border x:Name="TestTouchpad" Canvas.Left="303" Canvas.Top="48" Width="94" Height="32" CornerRadius="8" Background="#FF151F2D" BorderBrush="#FF52637B" BorderThickness="1"><TextBlock Text="TOUCHPAD" Foreground="#FF8292AA" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="8" FontWeight="Bold"/></Border>
+                                <Border x:Name="TestMute" Canvas.Left="335" Canvas.Top="155" Width="30" Height="14" CornerRadius="5" Background="#FF182333" BorderBrush="#FF52637B" BorderThickness="1"><TextBlock Text="MIC" Foreground="#FFBFCDE0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="7"/></Border>
+                            </Canvas>
+                        </Border>
+                        <TextBlock x:Name="LastInputText" Text="Ожидаю нажатий…" Foreground="#FFB6C7E0" FontSize="12" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="InputSupportText" Text="Проверка ввода активируется после подключения DualSense." Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}" Margin="0,0,7,13"><StackPanel>
+                        <TextBlock Text="АНАЛОГОВЫЕ СТИКИ" Style="{StaticResource SectionLabel}"/><TextBlock Text="Положение и отклонение" Style="{StaticResource CardTitle}"/>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,8,0"><TextBlock Text="ЛЕВЫЙ СТИК" Foreground="#FFB6C2D5" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="LeftStickValues" Text="X 0.00   Y 0.00" Foreground="#FFEAF0FF" FontSize="12" Margin="0,6,0,0"/></StackPanel>
+                            <StackPanel Grid.Column="1"><TextBlock Text="ПРАВЫЙ СТИК" Foreground="#FFB6C2D5" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="RightStickValues" Text="X 0.00   Y 0.00" Foreground="#FFEAF0FF" FontSize="12" Margin="0,6,0,0"/></StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="DriftStatus" Text="Отпусти оба стика — проверим, возвращаются ли они в центр." Style="{StaticResource Muted}" Margin="0,14,0,0"/>
+                    </StackPanel></Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7,0,0,13"><StackPanel>
+                        <TextBlock Text="КАЛИБРОВКА" Style="{StaticResource SectionLabel}"/><TextBlock Text="Центр стиков" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Положи геймпад ровно и не трогай стики во время калибровки. Приложение измерит их нейтральное положение." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+                        <Button x:Name="CalibrateButton" Tag="NeedsController" Content="Калибровать центр" Click="CalibrateSticks_Click" Background="#FF315C9E" BorderBrush="#FF477BC7" IsEnabled="False" HorizontalAlignment="Left"/>
+                        <TextBlock x:Name="CalibrationStatus" Text="Калибровка ещё не выполнялась." Foreground="#FFB6C7E0" FontSize="11" Margin="0,8,0,0"/>
+                        <TextBlock Text="Калибровка программная: сохраняет центр для диагностики в этом запуске приложения и не перепрошивает геймпад." Foreground="#FF78869B" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                    </StackPanel></Border>
+                </Grid>
+                <Border Grid.Row="2" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Text="ПРОВЕРКА КУРКОВ" Style="{StaticResource SectionLabel}"/><TextBlock Text="Аналоговый ход L2 / R2" Style="{StaticResource CardTitle}"/>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="L2" Foreground="#FFDCE6F5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <ProgressBar x:Name="L2Progress" Grid.Column="1" Height="9" Minimum="0" Maximum="255" Value="0" Background="#FF202B3B" Foreground="#FF6D9EFF"/>
+                        <TextBlock x:Name="L2Value" Grid.Column="2" Text="0%" Foreground="#FFB8C6DA" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="R2" Foreground="#FFDCE6F5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <ProgressBar x:Name="R2Progress" Grid.Column="1" Height="9" Minimum="0" Maximum="255" Value="0" Background="#FF202B3B" Foreground="#FF6D9EFF"/>
+                        <TextBlock x:Name="R2Value" Grid.Column="2" Text="0%" Foreground="#FFB8C6DA" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel></Border>
+            </Grid>
+        </ScrollViewer></TabItem></TabControl>
 
         <TextBlock Grid.Row="3" Text="DualSense tools  •  Неофициальное приложение для Windows"
                    Foreground="#FF66758B" FontSize="10" HorizontalAlignment="Center" Margin="0,13,0,0"/>
