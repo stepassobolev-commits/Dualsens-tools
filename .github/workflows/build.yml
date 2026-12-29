@@ -3,7 +3,6 @@ name: Build and publish Windows installer
 on:
   push:
     branches: [ main ]
-    tags: [ "v*" ]
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +15,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,6 +32,12 @@ jobs:
         run: dotnet restore DualSenseTools.sln
       - name: Publish application
         run: dotnet publish src/DualSenseTools/DualSenseTools.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish/app
+      - name: Verify bundled 3D model
+        shell: pwsh
+        run: |
+          if (!(Test-Path "publish/app/assets/models/dualsense.glb")) { throw "Bundled DualSense GLB model is missing from publish output." }
+          $size = (Get-Item "publish/app/assets/models/dualsense.glb").Length
+          if ($size -lt 100000) { throw "Bundled DualSense GLB model looks incomplete ($size bytes)." }
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
@@ -41,22 +46,26 @@ jobs:
       - name: Save installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DualSense-tools-Setup-0.5.3
-          path: publish/DualSense-tools-Setup-0.5.3.exe
+          name: DualSense-tools-Setup-0.6.0
+          path: publish/DualSense-tools-Setup-0.6.0.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.5.3' }}
+          tag_name: v0.6.0
           target_commitish: main
-          name: DualSense tools ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '0.5.3' }}
+          name: DualSense tools 0.6.0
           body: |
-            Windows 10/11 x64 build.
+            DualSense tools 0.6.0 — Windows 10/11 x64.
 
-            Source history and earlier project files are preserved in the main branch.
-            Bluetooth audio remains experimental and requires testing on a physical controller.
-          files: publish/DualSense-tools-Setup-0.5.3.exe
+            This release introduces a bundled high-detail DualSense GLB model, smoothed 3D motion,
+            interpolated stick movement, and live visual indicators for face buttons, D-pad,
+            shoulder buttons and triggers. Existing controller controls and diagnostics are retained.
+
+            The bundled model is credited to AHarmlessPotato on Sketchfab and redistributed under CC BY 4.0.
+            Bluetooth audio remains experimental and requires validation on physical hardware.
+          files: publish/DualSense-tools-Setup-0.6.0.exe
           fail_on_unmatched_files: true
           make_latest: true

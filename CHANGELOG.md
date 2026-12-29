@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Added a bundled high-detail DualSense GLB model, replacing the previous primitive-only illustration.
+- Added smoothed 3D rotation driven by accelerometer readings and eased manual mouse rotation.
+- Added interpolated analog-stick movement and live visual indicators for face buttons, D-pad, sticks, shoulder buttons and triggers.
+- Added a render lifecycle that subscribes only while the model view is loaded.
+- Added the model to the self-contained application output and installer; no runtime model download is required.
+- Preserved the existing HID controls, vibration, adaptive-trigger profiles, color editions, diagnostics, mini-games and audio features.
+- Added explicit CC BY 4.0 attribution for the bundled 3D model.
+
+Note: the 0.6.0 model uses the source mesh geometry with palette-based materials. Physical controller validation and further refinement of independently moving model parts remain future work.
+
 ## 0.5.3
 
 - Added a shared, rotatable 3D DualSense model to the main panel, mini-games and controller diagnostics.
@@ -9,13 +21,11 @@
 - Reworked MP3 playback: USB uses streamed 48 kHz signed 32-bit PCM; Bluetooth MP3 uses the experimental Opus audio transport.
 - Restore the selected lightbar color and trigger profile after Bluetooth audio reconnects.
 
-
 ## 0.5.2
 
 - Added independent left and right motor tests with adjustable strength from 0 to 255.
 - Fixed MP3 file selection so the file picker opens before checking USB-only playback support.
 - Preserved the selected RGB lightbar color during Bluetooth arcade and signal melody playback.
-
 
 ## 0.5.1
 
@@ -28,7 +38,6 @@
 
 - Continued development from the established DualSense tools 0.5.0 baseline.
 - Added additional adaptive-trigger presets, more lightbar colors, interface themes, MP3 conversion for USB HD audio/haptics, and drag-and-drop installer updates.
-
 
 ## 0.4.1 (development)
 

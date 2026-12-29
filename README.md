@@ -1,24 +1,32 @@
 # DualSense tools
 
-Windows 10/11 x64 application for controlling a Sony DualSense controller.
+Windows 10/11 x64 application for controlling and testing a Sony DualSense controller.
 
-## Version 0.5.1
+## Version 0.6.0
 
-- Builds on the installed 0.5.0 release.
-- Adds custom lightbar RGB input using HEX values (for example `36A2FF`) in addition to the preset colors.
-- Adds a process-priority mode that gives the application more CPU scheduling priority while it is running.
-- Important: Windows process priority does not provide exclusive HID access and cannot prevent Steam, DSX, or another controller utility from sending commands to the same controller.
-- Bluetooth audio/haptics requires a separate Opus/HID streaming transport; the current USB audio API cannot provide it. This is being handled as a dedicated implementation rather than pretending USB playback works wirelessly.
+- Replaced the simplified controller illustration with a bundled high-detail GLB DualSense model.
+- Added a smooth render loop for controller tilt and analog-stick movement, with acceleration-sensor input.
+- Added live visual indicators for face buttons, D-pad, sticks, shoulder buttons and triggers.
+- Preserved controller color editions, HID connection, vibration controls, adaptive-trigger profiles, MP3/audio experiments, mini-games and diagnostics from 0.5.x.
+- Added the GLB model to the application publish output and installer, so it works without downloading model files at runtime.
 
-## Retained legacy capabilities
+The 3D model is provided as geometry with the app's selected color palette and specular highlights. Physical controller testing and further refinement of the 3D interaction remain part of the 0.6.x development cycle.
 
-The repository retains the earlier Bluetooth HID/Opus transport and the local DualSense API source project, including its license. Bluetooth speaker output is experimental and must be validated on physical hardware. The USB HD-audio/haptics path and MP3 conversion require the Windows Wireless Controller audio endpoint.
+## 3D model attribution
+
+"Playstation 5 Dualsense" by AHarmlessPotato on Sketchfab:
+https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936
+
+The model is redistributed under the Creative Commons Attribution 4.0 International license (CC BY 4.0). The application code remains separate from the model's license.
+
+## Retained capabilities and limitations
+
+The repository retains the earlier Bluetooth HID/Opus transport and local DualSense API source project, including its license. Bluetooth speaker output is experimental and must be validated on physical hardware. USB HD-audio/haptics and MP3 conversion require the Windows Wireless Controller audio endpoint.
 
 ## Build
 
-GitHub Actions restores the NuGet dependencies, publishes a self-contained WPF application and creates an Inno Setup installer. The installer is attached to the GitHub Release.
-
+GitHub Actions restores the NuGet dependencies, publishes a self-contained WPF application and creates an Inno Setup installer. The bundled GLB model is copied into the published application and installer.
 
 ## Historical versions
 
-The complete source history for versions 0.2.0, 0.3.0, 0.4.x, 0.5.0 and 0.5.1 is retained in the Git history and version tags.
+The complete source history for versions 0.2.0, 0.3.0, 0.4.x, 0.5.0, 0.5.1, 0.5.2 and 0.5.3 is retained in Git history and version tags.

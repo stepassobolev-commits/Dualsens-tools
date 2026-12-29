@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="..\..\assets\app.ico" Link="app.ico" />
+    <Content Include="..\..\assets\models\dualsense.glb" Link="assets\models\dualsense.glb" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
