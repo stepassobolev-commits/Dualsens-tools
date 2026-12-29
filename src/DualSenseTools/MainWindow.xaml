@@ -3,14 +3,24 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:DualSenseTools"
  Title="DualSense tools" Icon="pack://application:,,,/DualSenseTools;component/app.ico" Height="900" Width="1180" MinHeight="820" MinWidth="1000"
- WindowStartupLocation="CenterScreen" Background="#FF090D16" Foreground="#FFF4F6FC">
+ WindowStartupLocation="CenterScreen" Background="#FF080D18" Foreground="#FFF5F8FF">
  <Window.Resources>
-  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#FF121A2A"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="18"/><Setter Property="BorderBrush" Value="#FF1F2D45"/><Setter Property="BorderThickness" Value="1"/></Style>
-  <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="Foreground" Value="#FF91A9D2"/><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="Bold"/></Style>
-  <Style x:Key="SubTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,6,0,6"/></Style>
-  <Style TargetType="Button"><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="0,0,7,7"/><Setter Property="Background" Value="#FF23334D"/><Setter Property="Foreground" Value="#FFF4F6FC"/><Setter Property="BorderBrush" Value="#FF3B5275"/></Style>
+  <SolidColorBrush x:Key="PsBackground" Color="#FF080D18"/>
+  <SolidColorBrush x:Key="PsPanel" Color="#FF111B2B"/>
+  <SolidColorBrush x:Key="PsPanelRaised" Color="#FF17243A"/>
+  <SolidColorBrush x:Key="PsBlue" Color="#FF3B82F6"/>
+  <SolidColorBrush x:Key="PsMuted" Color="#FF91A4C2"/>
+  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#FF111B2B"/><Setter Property="CornerRadius" Value="18"/><Setter Property="Padding" Value="20"/><Setter Property="BorderBrush" Value="#FF263B5A"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="Foreground" Value="#FF79A9FF"/><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="Bold"/></Style>
+  <Style x:Key="SubTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,7,0,8"/></Style>
+  <Style TargetType="Button"><Setter Property="Padding" Value="15,10"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Background" Value="#FF1D3150"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="TabControl"><Setter Property="Background" Value="#FF080D18"/><Setter Property="BorderBrush" Value="#FF080D18"/><Setter Property="Padding" Value="0"/></Style>
+  <Style x:Key="PsTabItem" TargetType="TabItem"><Setter Property="Width" Value="174"/><Setter Property="Height" Value="54"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="16,12"/><Setter Property="Foreground" Value="#FF9AABC5"/><Setter Property="Background" Value="#FF111B2B"/><Setter Property="BorderBrush" Value="#FF263B5A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Left"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF1C3760"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#FF4D91FF"/><Setter Property="Foreground" Value="#FFFFFFFF"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF20324C"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="ComboBox"><Setter Property="Background" Value="#FF17243A"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/><Setter Property="Padding" Value="9,7"/></Style>
+  <Style TargetType="Slider"><Setter Property="Margin" Value="0,8,0,8"/></Style>
+  <Style TargetType="TextBox"><Setter Property="Background" Value="#FF0B1422"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/></Style>
  </Window.Resources>
- <Grid Margin="24">
+ <Grid Margin="22">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid>
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -32,7 +42,7 @@
     </StackPanel>
    </Grid>
   </Border>
-  <TabControl Grid.Row="2" Background="#FF0B111E" BorderBrush="#FF263752" Foreground="#FFF4F6FC">
+  <TabControl Grid.Row="2" TabStripPlacement="Left" ItemContainerStyle="{StaticResource PsTabItem}" Background="#FF080D18" BorderBrush="#FF080D18" Foreground="#FFF5F8FF">
    <TabItem Header="Управление" Background="#FF121A2A">
     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
    <Grid>
@@ -51,19 +61,19 @@
       <TextBlock Text="ЛЕВЫЙ МОТОР" Style="{StaticResource SectionTitle}"/>
       <DockPanel Margin="0,5,0,3"><TextBlock Text="Сила" Foreground="#FF9AAAC5" VerticalAlignment="Center"/><TextBlock x:Name="LeftMotorValue" Text="180 / 255" Foreground="#FFEAF0FF" FontWeight="SemiBold" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
       <Slider x:Name="LeftMotorSlider" Minimum="0" Maximum="255" Value="180" TickFrequency="1" IsMoveToPointEnabled="True" Margin="0,0,0,7" ValueChanged="MotorSlider_ValueChanged"/>
-      <WrapPanel><Button Tag="NeedsController" Content="Запустить левый" Click="StartLeftMotor_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить левый" Click="StopLeftMotor_Click" IsEnabled="False"/></WrapPanel>
+      <WrapPanel><Button Tag="NeedsController" Content="Запустить левый" Click="StartLeftMotor_Click" Background="#FF315DA8"/><Button Tag="NeedsController" Content="Остановить левый" Click="StopLeftMotor_Click"/></WrapPanel>
       <TextBlock Text="ПРАВЫЙ МОТОР" Style="{StaticResource SectionTitle}" Margin="0,8,0,0"/>
       <DockPanel Margin="0,5,0,3"><TextBlock Text="Сила" Foreground="#FF9AAAC5" VerticalAlignment="Center"/><TextBlock x:Name="RightMotorValue" Text="255 / 255" Foreground="#FFEAF0FF" FontWeight="SemiBold" HorizontalAlignment="Right" DockPanel.Dock="Right"/></DockPanel>
       <Slider x:Name="RightMotorSlider" Minimum="0" Maximum="255" Value="255" TickFrequency="1" IsMoveToPointEnabled="True" Margin="0,0,0,7" ValueChanged="MotorSlider_ValueChanged"/>
-      <WrapPanel><Button Tag="NeedsController" Content="Запустить правый" Click="StartRightMotor_Click" Background="#FF315DA8" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить правый" Click="StopRightMotor_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Остановить оба" Click="StopRumble_Click" IsEnabled="False"/></WrapPanel>
+      <WrapPanel><Button Tag="NeedsController" Content="Запустить правый" Click="StartRightMotor_Click" Background="#FF315DA8"/><Button Tag="NeedsController" Content="Остановить правый" Click="StopRightMotor_Click"/><Button Tag="NeedsController" Content="Остановить оба" Click="StopRumble_Click"/></WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Text="ДИНАМИК И HD-ВИБРАЦИЯ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Мелодии и звуковые тесты" Style="{StaticResource SubTitle}"/>
       <TextBlock Text="USB использует HD-аудиотактильный канал. По Bluetooth используется отдельный экспериментальный Opus/HID-канал; его работа требует проверки на реальном контроллере." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
-       <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click" IsEnabled="False"/><Button Content="Выбрать MP3…" Click="SelectMp3_Click"/>
+       <Button Tag="NeedsController" Content="Мелодия 1" Click="PlayMelody_Click"/>
+       <Button Tag="NeedsController" Content="Аркада" Click="PlayMelody_Click"/>
+       <Button Tag="NeedsController" Content="Сигнал" Click="PlayMelody_Click"/><Button Content="Выбрать MP3…" Click="SelectMp3_Click"/>
       </WrapPanel>
       <TextBlock Text="Для воспроизведения Windows должен видеть аудиоустройство Wireless Controller." Foreground="#FF7487A8" FontSize="11" TextWrapping="Wrap"/>
      </StackPanel></Border>
@@ -71,35 +81,50 @@
     <StackPanel Grid.Column="1" Margin="9,0,0,0">
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="АДАПТИВНЫЕ ТРИГГЕРЫ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Игровые профили L2 / R2" Style="{StaticResource SubTitle}"/>
-      <TextBlock Text="Профили отправляют разные режимы сопротивления и импульсов на оба курка." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Настраиваемые профили сопротивления и импульсов для L2 и R2." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,12"/>
+      <TextBlock Text="ТИП ЭФФЕКТА" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+      <ComboBox x:Name="TriggerProfileSelector" SelectedIndex="0" Width="250" HorizontalAlignment="Left" Margin="0,0,0,10">
+       <ComboBoxItem Content="Плавное сопротивление" Tag="rigid"/>
+       <ComboBoxItem Content="Постепенное натяжение" Tag="progressive"/>
+       <ComboBoxItem Content="Пружинный профиль" Tag="spring"/>
+       <ComboBoxItem Content="Короткие импульсы" Tag="pulse"/>
+       <ComboBoxItem Content="Пульсирующее сопротивление" Tag="pulse-a"/>
+      </ComboBox>
+      <Grid Margin="0,2,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="СИЛА ЭФФЕКТА" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/><TextBlock x:Name="TriggerStrengthText" Grid.Column="1" Text="165 / 255" Foreground="#FFEAF2FF" FontWeight="SemiBold"/></Grid>
+      <Slider x:Name="TriggerStrengthSlider" Minimum="0" Maximum="255" Value="165" TickFrequency="1" IsMoveToPointEnabled="True" ValueChanged="TriggerStrengthSlider_ValueChanged"/>
+      <WrapPanel Margin="0,2,0,8">
+       <CheckBox x:Name="ApplyLeftTriggerCheck" Content="L2" IsChecked="True" Foreground="#FFEAF2FF" Margin="0,0,18,0"/>
+       <CheckBox x:Name="ApplyRightTriggerCheck" Content="R2" IsChecked="True" Foreground="#FFEAF2FF"/>
+      </WrapPanel>
+      <Button Tag="NeedsController" Content="Применить профиль" Click="TriggerProfileApply_Click" Background="#FF2866C7" HorizontalAlignment="Left"/>
       <WrapPanel>
-       <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
-<Button Tag="NeedsController" Content="Мягкий" Click="TriggerSoft_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Максимальный" Click="TriggerStrong_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Пружина" Click="TriggerSpring_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Двойной импульс" Click="TriggerDoublePulse_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click"/>
+       <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click"/>
+<Button Tag="NeedsController" Content="Мягкий" Click="TriggerSoft_Click"/><Button Tag="NeedsController" Content="Максимальный" Click="TriggerStrong_Click"/><Button Tag="NeedsController" Content="Пружина" Click="TriggerSpring_Click"/><Button Tag="NeedsController" Content="Двойной импульс" Click="TriggerDoublePulse_Click"/>
+       <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click"/>
       </WrapPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
       <TextBlock Text="ПОДСВЕТКА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Цвет световой панели" Style="{StaticResource SubTitle}"/>
       <TextBlock Text="Выбери готовый цвет или введи свой код RGB в HEX-формате." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,0,0,10"/>
       <WrapPanel>
-       <Button Tag="NeedsController" Content="Синий" Background="#FF2456D8" Click="Blue_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Фиолетовый" Background="#FF7138D5" Click="Purple_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Красный" Background="#FFB83345" Click="Red_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Белый" Background="#FFE7ECF7" Foreground="#FF101827" Click="White_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Зелёный" Background="#FF218A52" Click="Green_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Бирюзовый" Background="#FF168A9B" Click="Cyan_Click" IsEnabled="False"/>
-       <Button Tag="NeedsController" Content="Оранжевый" Background="#FFC36A20" Click="Orange_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Розовый" Background="#FFB83B83" Click="Pink_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Жёлтый" Background="#FFD2AE28" Click="Yellow_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Лаймовый" Background="#FF6D9D27" Click="Lime_Click" IsEnabled="False"/><Button Tag="NeedsController" Content="Тёплый белый" Background="#FFE9C79C" Foreground="#FF101827" Click="WarmWhite_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Синий" Background="#FF2456D8" Click="Blue_Click"/>
+       <Button Tag="NeedsController" Content="Фиолетовый" Background="#FF7138D5" Click="Purple_Click"/>
+       <Button Tag="NeedsController" Content="Красный" Background="#FFB83345" Click="Red_Click"/>
+       <Button Tag="NeedsController" Content="Белый" Background="#FFE7ECF7" Foreground="#FF101827" Click="White_Click"/>
+       <Button Tag="NeedsController" Content="Зелёный" Background="#FF218A52" Click="Green_Click"/>
+       <Button Tag="NeedsController" Content="Бирюзовый" Background="#FF168A9B" Click="Cyan_Click"/>
+       <Button Tag="NeedsController" Content="Оранжевый" Background="#FFC36A20" Click="Orange_Click"/><Button Tag="NeedsController" Content="Розовый" Background="#FFB83B83" Click="Pink_Click"/><Button Tag="NeedsController" Content="Жёлтый" Background="#FFD2AE28" Click="Yellow_Click"/><Button Tag="NeedsController" Content="Лаймовый" Background="#FF6D9D27" Click="Lime_Click"/><Button Tag="NeedsController" Content="Тёплый белый" Background="#FFE9C79C" Foreground="#FF101827" Click="WarmWhite_Click"/>
       </WrapPanel>
       <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
        <TextBlock Text="#" Foreground="#FF9AAAC5" VerticalAlignment="Center" Margin="0,0,5,0"/>
        <TextBox x:Name="CustomColorHex" Width="105" Text="36A2FF" MaxLength="7" Background="#FF0B111E" Foreground="#FFF4F6FC" BorderBrush="#FF3B5275" Padding="8" VerticalContentAlignment="Center"/>
-       <Button Tag="NeedsController" Content="Применить свой цвет" Click="ApplyCustomColor_Click" IsEnabled="False"/>
+       <Button Tag="NeedsController" Content="Применить свой цвет" Click="ApplyCustomColor_Click"/>
       </StackPanel>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Text="ДОПОЛНИТЕЛЬНО" Style="{StaticResource SectionTitle}"/><TextBlock Text="Индикатор микрофона" Style="{StaticResource SubTitle}"/>
-      <Button x:Name="MicLedToggleButton" Tag="NeedsController" Content="Включить индикатор микрофона" Click="MicLedToggle_Click" IsEnabled="False" HorizontalAlignment="Left"/>
+      <Button x:Name="MicLedToggleButton" Tag="NeedsController" Content="Включить индикатор микрофона" Click="MicLedToggle_Click" HorizontalAlignment="Left"/>
       <TextBlock x:Name="FeedbackText" Text="Команды станут доступны после подключения." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,10,0,0"/>
      </StackPanel></Border>
     </StackPanel>
@@ -188,9 +213,9 @@
           <Border Style="{StaticResource Card}" Margin="0,0,0,10">
            <StackPanel>
             <TextBlock Text="РЕЖИМЫ" Style="{StaticResource SectionTitle}"/>
-            <Button Tag="NeedsController" Content="Запустить AIM-тренировку" Click="StartAim_Click" Background="#FF315DA8" IsEnabled="False"/>
-            <Button Tag="NeedsController" Content="Запустить огненный импульс" Click="StartFireTraining_Click" Background="#FF9A4A25" IsEnabled="False"/>
-            <Button Tag="NeedsController" Content="Завершить тренировку" Click="StopGame_Click" IsEnabled="False"/>
+            <Button Tag="NeedsController" Content="Запустить AIM-тренировку" Click="StartAim_Click" Background="#FF315DA8"/>
+            <Button Tag="NeedsController" Content="Запустить огненный импульс" Click="StartFireTraining_Click" Background="#FF9A4A25"/>
+            <Button Tag="NeedsController" Content="Завершить тренировку" Click="StopGame_Click"/>
             <TextBlock x:Name="GameStatusText" Text="Подключи DualSense и запусти режим." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,8,0,0"/>
            </StackPanel>
           </Border>
