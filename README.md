@@ -2,10 +2,12 @@
 
 Windows 10/11 x64 application for controlling and testing a Sony DualSense controller.
 
-## Version 0.6.0
+## Version 0.6.1
 
 - Replaced the simplified controller illustration with a bundled high-detail GLB DualSense model.
-- Added a smooth render loop for controller tilt and analog-stick movement, with acceleration-sensor input.
+- Added gyro-driven controller rotation without mouse interaction.
+- Restored the AIM reaction-training mini-game from the 0.5.x line.
+- Added a one-button microphone LED toggle instead of separate on/off commands.
 - Added live visual indicators for face buttons, D-pad, sticks, shoulder buttons and triggers.
 - Preserved controller color editions, HID connection, vibration controls, general adaptive-trigger tests, MP3/audio experiments and diagnostics from 0.5.x.
 - Added the GLB model to the application publish output and installer, so it works without downloading model files at runtime.

@@ -3,7 +3,6 @@ using System.Numerics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using SharpGLTF.Schema2;
@@ -71,10 +70,8 @@ public sealed class DualSenseModelView : UserControl
     private WpfMaterial _activeMaterial = MakeMaterial(Color.FromRgb(100,165,255));
     private WpfMaterial _inactiveMaterial = MakeMaterial(Color.FromRgb(34,39,48));
     private ControllerPalette _palette = ControllerPalettes.All[0];
-    private Point _lastPoint;
-    private bool _dragging, _rendering;
-    private double _manualYaw = -18, _manualPitch = -12;
-    private double _sensorRoll, _sensorPitch;
+    private bool _rendering;
+    private double _gyroPitchRate, _gyroYawRate;
     private double _targetLeftX, _targetLeftY, _targetRightX, _targetRightY;
     private DateTime _lastFrame = DateTime.UtcNow;
 
@@ -99,9 +96,6 @@ public sealed class DualSenseModelView : UserControl
         Content = _viewport;
         Loaded += (_, _) => StartRendering();
         Unloaded += (_, _) => StopRendering();
-        MouseLeftButtonDown += OnMouseDown;
-        MouseLeftButtonUp += OnMouseUp;
-        MouseMove += OnMouseMove;
         if (!TryLoadGlb()) BuildFallbackModel();
         ApplyPalette(_palette);
     }
@@ -149,12 +143,12 @@ public sealed class DualSenseModelView : UserControl
             {
                 var mesh = new MeshGeometry3D();
                 foreach (var p in part.Vertices)
-                    mesh.Positions.Add(new Point3D((p.X-center.X)*scale, (p.Z-center.Z)*scale, (p.Y-center.Y)*scale));
+                    mesh.Positions.Add(new Point3D(-(p.X-center.X)*scale, (p.Z-center.Z)*scale, (p.Y-center.Y)*scale));
                 for (var i = 0; i + 2 < part.Indices.Length; i += 3)
                 {
                     mesh.TriangleIndices.Add((int)part.Indices[i]);
-                    mesh.TriangleIndices.Add((int)part.Indices[i+2]);
                     mesh.TriangleIndices.Add((int)part.Indices[i+1]);
+                    mesh.TriangleIndices.Add((int)part.Indices[i+2]);
                 }
                 var material = part.MeshIndex switch
                 {
@@ -244,14 +238,8 @@ public sealed class DualSenseModelView : UserControl
         _targetLeftY = -Math.Clamp((state.LY-128)/127.0,-1,1)*.11;
         _targetRightX = Math.Clamp((state.RX-128)/127.0,-1,1)*.11;
         _targetRightY = -Math.Clamp((state.RY-128)/127.0,-1,1)*.11;
-        var ax = ReadNumber(state.accelerometer,"X");
-        var ay = ReadNumber(state.accelerometer,"Y");
-        var az = ReadNumber(state.accelerometer,"Z");
-        if (Math.Abs(ax)+Math.Abs(ay)+Math.Abs(az)>.001)
-        {
-            _sensorPitch = Math.Clamp(-Math.Atan2(ax,Math.Sqrt(ay*ay+az*az))*180/Math.PI*.65,-22,22);
-            _sensorRoll = Math.Clamp(Math.Atan2(ay,az)*180/Math.PI*.65,-22,22);
-        }
+        _gyroPitchRate = ReadNumber(state.gyro,"X","Pitch");
+        _gyroYawRate = ReadNumber(state.gyro,"Y","Yaw");
     }
 
     private static double ReadNumber(object source, params string[] names)
@@ -288,9 +276,11 @@ public sealed class DualSenseModelView : UserControl
         var now = DateTime.UtcNow;
         var dt = Math.Clamp((now-_lastFrame).TotalSeconds,0,.05);
         _lastFrame = now;
+        var pitchRate = Math.Abs(_gyroPitchRate) < 1.0 ? 0 : _gyroPitchRate;
+        var yawRate = Math.Abs(_gyroYawRate) < 1.0 ? 0 : _gyroYawRate;
+        _pitch.Angle = Math.Clamp(_pitch.Angle + pitchRate * dt * 0.55, -65, 65);
+        _yaw.Angle = Math.Clamp(_yaw.Angle + yawRate * dt * 0.55, -85, 85);
         var amount = 1-Math.Exp(-dt*13);
-        _pitch.Angle += ((_manualPitch+_sensorPitch)-_pitch.Angle)*amount;
-        _yaw.Angle += ((_manualYaw+_sensorRoll)-_yaw.Angle)*amount;
         if (_leftStickTransform is not null)
         {
             _leftStickTransform.OffsetX += (_targetLeftX-_leftStickTransform.OffsetX)*amount;
@@ -337,20 +327,4 @@ public sealed class DualSenseModelView : UserControl
         return group;
     }
 
-    private void OnMouseDown(object sender,MouseButtonEventArgs e)
-    {
-        _dragging=true;_lastPoint=e.GetPosition(this);CaptureMouse();
-    }
-    private void OnMouseUp(object sender,MouseButtonEventArgs e)
-    {
-        _dragging=false;ReleaseMouseCapture();
-    }
-    private void OnMouseMove(object sender,MouseEventArgs e)
-    {
-        if(!_dragging)return;
-        var point=e.GetPosition(this);
-        _manualYaw+=(point.X-_lastPoint.X)*.65;
-        _manualPitch=Math.Clamp(_manualPitch+(point.Y-_lastPoint.Y)*.45,-48,48);
-        _lastPoint=point;
-    }
 }

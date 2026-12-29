@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Corrected the horizontal orientation of the bundled 3D model and adjusted triangle winding after the axis conversion.
+- Removed all mouse-drag rotation handlers; controller motion now drives the model through gyroscope readings with smooth frame-time integration.
+- Restored the AIM reaction-training mini-game and its controller haptics/trigger feedback.
+- Replaced separate microphone LED on/off buttons with a single stateful toggle control.
+
 ## 0.6.0
 
 - Added a bundled high-detail DualSense GLB model, replacing the previous primitive-only illustration.
