@@ -374,18 +374,6 @@ public partial class MainWindow : Window
     private void TriggerPulse_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Pulse_AB, new[] { 93, 84, 0, 255, 255, 0, 0 }, "Импульсный эффект.");
 
-    private void Bow_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid, new[] { 0, 55, 85, 120, 155, 190, 225 }, "Лук: нарастающее сопротивление при натяжении тетивы.");
-
-    private void MachineGun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_B, new[] { 14, 255, 0, 14, 255, 0, 0 }, "Пулемёт: частые импульсы при нажатии.");
-
-    private void Pistol_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Rigid_A, new[] { 0, 145, 0, 0, 0, 0, 0 }, "Пистолет: короткий упругий упор.");
-
-    private void Shotgun_Click(object sender, RoutedEventArgs e) =>
-        ApplyTrigger(TriggerType.TriggerModes.Pulse_A, new[] { 45, 170, 0, 0, 230, 0, 0 }, "Дробовик: сильный импульс.");
-
     private void Heavy_Click(object sender, RoutedEventArgs e) =>
         ApplyTrigger(TriggerType.TriggerModes.Rigid_AB, new[] { 0, 210, 210, 210, 210, 210, 210 }, "Тяжёлый спуск: сильное сопротивление.");
 
