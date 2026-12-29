@@ -9,6 +9,7 @@ using System.Windows.Media.Media3D;
 using SharpGLTF.Schema2;
 using Wujek_Dualsense_API;
 using NVector3 = System.Numerics.Vector3;
+using WpfMaterial = System.Windows.Media.Media3D.Material;
 
 namespace DualSenseTools;
 
@@ -67,8 +68,8 @@ public sealed class DualSenseModelView : UserControl
     private readonly List<GeometryModel3D> _faceIndicators = new();
     private GeometryModel3D? _dpadIndicator, _leftStickCap, _rightStickCap, _leftTrigger, _rightTrigger;
     private TranslateTransform3D? _leftStickTransform, _rightStickTransform;
-    private Material _activeMaterial = MakeMaterial(Color.FromRgb(100,165,255));
-    private Material _inactiveMaterial = MakeMaterial(Color.FromRgb(34,39,48));
+    private WpfMaterial _activeMaterial = MakeMaterial(Color.FromRgb(100,165,255));
+    private WpfMaterial _inactiveMaterial = MakeMaterial(Color.FromRgb(34,39,48));
     private ControllerPalette _palette = ControllerPalettes.All[0];
     private Point _lastPoint;
     private bool _dragging, _rendering;
@@ -302,7 +303,7 @@ public sealed class DualSenseModelView : UserControl
         }
     }
 
-    private GeometryModel3D AddSphere(Point3D center, Vector3D scale, Material material)
+    private GeometryModel3D AddSphere(Point3D center, Vector3D scale, WpfMaterial material)
     {
         const int slices=20, stacks=12;
         var mesh=new MeshGeometry3D();
@@ -328,7 +329,7 @@ public sealed class DualSenseModelView : UserControl
         return model;
     }
 
-    private static Material MakeMaterial(Color color)
+    private static WpfMaterial MakeMaterial(Color color)
     {
         var group=new MaterialGroup();
         group.Children.Add(new DiffuseMaterial(new SolidColorBrush(color)));
