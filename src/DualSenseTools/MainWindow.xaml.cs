@@ -422,6 +422,62 @@ public partial class MainWindow : Window
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
     }
 
+    private void TriggerStrengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (TriggerStrengthText is not null)
+            TriggerStrengthText.Text = $"{(int)TriggerStrengthSlider.Value} / 255";
+    }
+
+    private void TriggerProfileApply_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        if (ApplyLeftTriggerCheck.IsChecked != true && ApplyRightTriggerCheck.IsChecked != true)
+        {
+            FeedbackText.Text = "Выбери L2, R2 или оба курка.";
+            return;
+        }
+
+        int force = Math.Clamp((int)TriggerStrengthSlider.Value, 0, 255);
+        var selected = (TriggerProfileSelector.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "rigid";
+        TriggerType.TriggerModes mode;
+        int[] values;
+        switch (selected)
+        {
+            case "progressive":
+                mode = TriggerType.TriggerModes.Rigid;
+                values = new[] { 0, force / 6, force / 3, force / 2, force * 2 / 3, force * 5 / 6, force };
+                break;
+            case "spring":
+                mode = TriggerType.TriggerModes.Rigid;
+                values = new[] { 0, force / 4, force / 2, force * 3 / 4, force, force * 3 / 4, force / 2 };
+                break;
+            case "pulse":
+                mode = TriggerType.TriggerModes.Pulse_AB;
+                values = new[] { 35, force, 0, 255, 255, 0, 0 };
+                break;
+            case "pulse-a":
+                mode = TriggerType.TriggerModes.Pulse_A;
+                values = new[] { 35, force, 0, 0, 0, 0, 0 };
+                break;
+            default:
+                mode = TriggerType.TriggerModes.Rigid;
+                values = new[] { 0, force, 0, 0, 0, 0, 0 };
+                break;
+        }
+
+        try
+        {
+            if (ApplyLeftTriggerCheck.IsChecked == true)
+                _controller!.SetLeftTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            if (ApplyRightTriggerCheck.IsChecked == true)
+                _controller!.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            _activeTriggerMode = mode;
+            _activeTriggerValues = values.ToArray();
+            FeedbackText.Text = $"Профиль применён: {TriggerProfileSelector.Text}, сила {force}/255.";
+        }
+        catch (Exception ex) { FeedbackText.Text = "Ошибка применения профиля: " + ex.Message; }
+    }
+
     private void ApplyTrigger(TriggerType.TriggerModes mode, int[] values, string description)
     {
         if (!EnsureConnected()) return;

@@ -76,3 +76,10 @@ Note: the 0.6.0 model uses the source mesh geometry with palette-based materials
 - Added real controller output commands for standard rumble, adaptive trigger test effects, lightbar color and microphone LED.
 - Added a custom application icon and redesigned the Russian control dashboard.
 - Added automatic controller scanning and reconnect attempts.
+
+
+## 0.6.2
+- Added the missing controller input-reading thread.
+- Reworked the app shell and navigation to a PlayStation-inspired dark interface.
+- Added configurable adaptive-trigger profiles and separate L2/R2 targeting.
+- Corrected the 3D model axis mapping.

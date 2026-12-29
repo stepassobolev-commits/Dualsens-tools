@@ -30,6 +30,7 @@ namespace Wujek_Dualsense_API
         private bool bt_initialized = false;
         private byte btOutputSequence = 0;
         private Thread? outputThread;
+        private Thread? inputThread;
         private readonly object outputLock = new object();
         private bool disposed = false;
 
@@ -116,6 +117,20 @@ namespace Wujek_Dualsense_API
             })
             { IsBackground = true, Name = "DualSense output worker" };
             outputThread.Start();
+            inputThread = new Thread(() =>
+            {
+                while (Working)
+                {
+                    try { Read(); }
+                    catch (Exception ex)
+                    {
+                        if (Working) Console.WriteLine("DualSense input stopped: " + ex.Message);
+                        Working = false;
+                    }
+                }
+            })
+            { IsBackground = true, Name = "DualSense input worker" };
+            inputThread.Start();
         }
         public void ResetSettings()
         {
@@ -495,6 +510,7 @@ namespace Wujek_Dualsense_API
             catch { }
 
             try { DSDevice?.Dispose(); } catch { }
+            try { inputThread?.Join(500); } catch { }
         }
     }
 

@@ -143,7 +143,7 @@ public sealed class DualSenseModelView : UserControl
             {
                 var mesh = new MeshGeometry3D();
                 foreach (var p in part.Vertices)
-                    mesh.Positions.Add(new Point3D(-(p.X-center.X)*scale, (p.Z-center.Z)*scale, (p.Y-center.Y)*scale));
+                    mesh.Positions.Add(new Point3D((p.X-center.X)*scale, (p.Y-center.Y)*scale, (p.Z-center.Z)*scale));
                 for (var i = 0; i + 2 < part.Indices.Length; i += 3)
                 {
                     mesh.TriangleIndices.Add((int)part.Indices[i]);

@@ -2,6 +2,13 @@
 
 Windows 10/11 x64 application for controlling and testing a Sony DualSense controller.
 
+## Version 0.6.2
+
+- Added a dedicated HID input worker so controller buttons, sticks and motion telemetry are actually read while output effects run.
+- Reworked the navigation into a PlayStation-inspired left rail and refreshed the dark blue visual system.
+- Added adjustable adaptive-trigger profiles with strength control and independent L2/R2 selection.
+- Corrected the GLB coordinate mapping to preserve the model's native up/front axes.
+
 ## Version 0.6.1
 
 - Replaced the simplified controller illustration with a bundled high-detail GLB DualSense model.

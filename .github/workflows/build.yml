@@ -46,25 +46,25 @@ jobs:
       - name: Save installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DualSense-tools-Setup-0.6.1
-          path: publish/DualSense-tools-Setup-0.6.1.exe
+          name: DualSense-tools-Setup-0.6.2
+          path: publish/DualSense-tools-Setup-0.6.2.exe
           if-no-files-found: error
           retention-days: 30
-      - name: Point v0.6.1 tag at this source commit
+      - name: Point v0.6.2 tag at this source commit
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
-          git tag --force v0.6.1 $env:GITHUB_SHA
-          git push --force origin refs/tags/v0.6.1
+          git tag --force v0.6.2 $env:GITHUB_SHA
+          git push --force origin refs/tags/v0.6.2
       - name: Publish GitHub release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.1
+          tag_name: v0.6.2
           target_commitish: main
-          name: DualSense tools 0.6.1
+          name: DualSense tools 0.6.2
           body: |
-            DualSense tools 0.6.1 — Windows 10/11 x64.
+            DualSense tools 0.6.2 — Windows 10/11 x64.
 
             This release introduces a bundled high-detail DualSense GLB model, smoothed 3D motion,
             interpolated stick movement, and live visual indicators for face buttons, D-pad,
@@ -72,6 +72,6 @@ jobs:
 
             The bundled model is credited to AHarmlessPotato on Sketchfab and redistributed under CC BY 4.0.
             Bluetooth audio remains experimental and requires validation on physical hardware.
-          files: publish/DualSense-tools-Setup-0.6.1.exe
+          files: publish/DualSense-tools-Setup-0.6.2.exe
           fail_on_unmatched_files: true
           make_latest: true
