@@ -168,10 +168,6 @@
                             <WrapPanel>
                                 <Button Tag="NeedsController" Content="Сопротивление" Click="TriggerResistance_Click" IsEnabled="False"/>
                                 <Button Tag="NeedsController" Content="Импульс" Click="TriggerPulse_Click" IsEnabled="False"/>
-                                <Button Tag="NeedsController" Content="Лук — натяжение" Click="Bow_Click" IsEnabled="False"/>
-                                <Button Tag="NeedsController" Content="Пулемёт" Click="MachineGun_Click" IsEnabled="False"/>
-                                <Button Tag="NeedsController" Content="Пистолет" Click="Pistol_Click" IsEnabled="False"/>
-                                <Button Tag="NeedsController" Content="Дробовик" Click="Shotgun_Click" IsEnabled="False"/>
                                 <Button Tag="NeedsController" Content="Тяжёлый спуск" Click="Heavy_Click" IsEnabled="False"/>
                                 <Button Tag="NeedsController" Content="Сбросить" Click="TriggerOff_Click" IsEnabled="False"/>
                             </WrapPanel>
