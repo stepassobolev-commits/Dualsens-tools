@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateColorPickerVisuals();
         _scanTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _scanTimer.Tick += async (_, _) => await RefreshDevicesAsync();
         _rumbleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
@@ -179,6 +180,57 @@ public partial class MainWindow : Window
             FeedbackText.Text = $"Команда цвета «{name}» отправлена. Если цвет не изменился, сообщи об этом вместе с типом подключения.";
         }
         catch (Exception ex) { FeedbackText.Text = "Не удалось изменить подсветку: " + ex.Message; }
+    }
+
+
+    private void ColorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (ColorPreview is null) return;
+        UpdateColorPickerVisuals();
+    }
+
+    private void UpdateColorPickerVisuals()
+    {
+        if (ColorPreview is null || HueSlider is null || SaturationSlider is null || BrightnessSlider is null) return;
+        var hue = Math.Clamp(HueSlider.Value, 0, 360);
+        var saturation = Math.Clamp(SaturationSlider.Value / 100.0, 0, 1);
+        var brightness = Math.Clamp(BrightnessSlider.Value / 100.0, 0, 1);
+        var color = ColorFromHsv(hue, saturation, brightness);
+        ColorPreview.Background = new SolidColorBrush(color);
+        ColorHexText.Text = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+        var pureHue = ColorFromHsv(hue, 1, 1);
+        SaturationSlider.Background = new LinearGradientBrush(Colors.White, pureHue, 0);
+        BrightnessSlider.Background = new LinearGradientBrush(Colors.Black, ColorFromHsv(hue, saturation, 1), 0);
+    }
+
+    private static Color ColorFromHsv(double hue, double saturation, double value)
+    {
+        hue = ((hue % 360) + 360) % 360;
+        var chroma = value * saturation;
+        var x = chroma * (1 - Math.Abs((hue / 60.0 % 2) - 1));
+        var m = value - chroma;
+        (double r, double g, double b) = hue switch
+        {
+            < 60 => (chroma, x, 0),
+            < 120 => (x, chroma, 0),
+            < 180 => (0, chroma, x),
+            < 240 => (0, x, chroma),
+            < 300 => (x, 0, chroma),
+            _ => (chroma, 0, x)
+        };
+        return Color.FromRgb(
+            (byte)Math.Round((r + m) * 255),
+            (byte)Math.Round((g + m) * 255),
+            (byte)Math.Round((b + m) * 255));
+    }
+
+    private void ApplyColor_Click(object sender, RoutedEventArgs e)
+    {
+        var color = ColorFromHsv(HueSlider.Value,
+            SaturationSlider.Value / 100.0,
+            BrightnessSlider.Value / 100.0);
+        SetLight(color.R, color.G, color.B, $"#{color.R:X2}{color.G:X2}{color.B:X2}");
     }
 
     private void Blue_Click(object sender, RoutedEventArgs e) => SetLight(35, 100, 255, "синий");

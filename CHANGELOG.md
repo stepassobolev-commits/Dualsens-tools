@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Reworked the interface with a restrained PlayStation 5-inspired visual style.
+- Added arbitrary lightbar color selection using hue, saturation and brightness sliders.
+- Preserved the v0.3.0 controller feature set and command logic.
+
 ## 0.3.0
 
 - Added additional adaptive-trigger presets: bow draw, machine gun, pistol, shotgun and heavy trigger.

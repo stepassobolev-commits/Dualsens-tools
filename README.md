@@ -2,15 +2,13 @@
 
 Windows 10/11 x64 application for controlling a Sony DualSense controller.
 
-## Version 0.3.0
+## Version 0.7.0
 
-- HID discovery and automatic connection over USB/Bluetooth.
-- Standard rumble test.
-- Adaptive-trigger profiles: resistance, pulse, bow draw, machine gun, pistol, shotgun and heavy trigger.
-- Lightbar color presets, including blue, purple, red, white, green, cyan and orange.
-- Bluetooth lightbar update flag is re-armed for subsequent color changes.
-- Generated short melodies for the controller speaker and HD haptics over USB.
-- Microphone LED control.
+Version 0.7.0 is based directly on the stable v0.3.0 source.
+
+- Refined PlayStation 5-inspired dark interface.
+- Full lightbar color selection with hue, saturation and brightness sliders.
+- Existing controller features and command logic from v0.3.0 are retained.
 
 ## Audio limitation
 
