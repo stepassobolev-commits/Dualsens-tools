@@ -50,6 +50,12 @@ jobs:
           path: publish/DualSense-tools-Setup-0.6.0.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Point v0.6.0 tag at this source commit
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          git tag --force v0.6.0 $env:GITHUB_SHA
+          git push --force origin refs/tags/v0.6.0
       - name: Publish GitHub release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2

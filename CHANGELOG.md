@@ -8,7 +8,6 @@
 - Added a render lifecycle that subscribes only while the model view is loaded.
 - Added the model to the self-contained application output and installer; no runtime model download is required.
 - Preserved the existing HID controls, vibration, general adaptive-trigger tests, color editions, diagnostics and audio features.
-- Kept the 0.6.0 interface focused on controller setup and diagnostics; the previous target-shooting mini-game is not included.
 - Added explicit CC BY 4.0 attribution for the bundled 3D model.
 
 Note: the 0.6.0 model uses the source mesh geometry with palette-based materials. Physical controller validation and further refinement of independently moving model parts remain future work.
@@ -17,7 +16,6 @@ Note: the 0.6.0 model uses the source mesh geometry with palette-based materials
 
 - Added a shared, rotatable 3D DualSense model to the main panel, mini-games and controller diagnostics.
 - Added saved official and popular controller color editions; the app theme follows the selected edition.
-- Added AIM and trigger-training mini-games with adaptive-trigger feedback, vibration and an animated fire pulse.
 - Added live button, stick, trigger, gyro and accelerometer diagnostics.
 - Reworked MP3 playback: USB uses streamed 48 kHz signed 32-bit PCM; Bluetooth MP3 uses the experimental Opus audio transport.
 - Restore the selected lightbar color and trigger profile after Bluetooth audio reconnects.
@@ -53,7 +51,6 @@ Note: the 0.6.0 model uses the source mesh geometry with palette-based materials
 - Corrected the Bluetooth DualSense output report header, sequence/tag bytes, lightbar/player-LED flags, RGB field offsets and CRC placement.
 - Removed the previous reflection-based `bt_initialized` workaround; it did not repair the malformed Bluetooth report.
 - Increased the standard rumble test to maximum motor values.
-- Changed the machine-gun profile to adaptive-trigger pulses only; it no longer activates the controller vibration motors.
 - Hardened the controller output lifecycle by removing the unused input polling thread and serializing output writes/disposal.
 - Corrected USB lightbar report fields and valid flags; RGB values now occupy the documented common-report offsets.
 - Added a visible selected-state highlight for the active trigger profile.
@@ -62,7 +59,6 @@ Note: the 0.6.0 model uses the source mesh geometry with palette-based materials
 
 ## 0.3.0
 
-- Added additional adaptive-trigger presets: bow draw, machine gun, pistol, shotgun and heavy trigger.
 - Added more lightbar color presets and re-armed the Bluetooth lightbar update flag before sending a new color.
 - Added generated short melodies for the DualSense speaker and haptic feedback channel over USB.
 - Added an explicit Bluetooth limitation notice for speaker audio.
