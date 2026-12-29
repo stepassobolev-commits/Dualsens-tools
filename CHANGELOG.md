@@ -83,3 +83,10 @@ Note: the 0.6.0 model uses the source mesh geometry with palette-based materials
 - Reworked the app shell and navigation to a PlayStation-inspired dark interface.
 - Added configurable adaptive-trigger profiles and separate L2/R2 targeting.
 - Corrected the 3D model axis mapping.
+
+
+## 0.6.3
+- Added interactive stick, adaptive-trigger and haptic demonstration panels.
+- Added L3/R3 haptic confirmation in diagnostics.
+- Improved dropdown readability and reduced bright hover/selection effects across the interface.
+- Updated mini-game labels and instructions to focus on timing and controller precision.

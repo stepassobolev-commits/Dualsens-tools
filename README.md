@@ -2,6 +2,13 @@
 
 Windows 10/11 x64 application for controlling and testing a Sony DualSense controller.
 
+## Version 0.6.3
+
+- Added a dedicated DualSense demonstration center for live stick visualization, adaptive-trigger resistance and haptic feedback.
+- Added short haptic confirmation when L3/R3 are pressed in the diagnostics view.
+- Reworked ComboBox dropdowns, item highlighting, buttons and navigation colors for clearer contrast and less glare.
+- Reframed the reaction mini-game as a neutral timing and stick-precision test.
+
 ## Version 0.6.2
 
 - Added a dedicated HID input worker so controller buttons, sticks and motion telemetry are actually read while output effects run.

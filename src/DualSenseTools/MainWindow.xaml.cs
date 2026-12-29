@@ -7,6 +7,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using HidSharp;
 using Wujek_Dualsense_API;
@@ -29,11 +31,11 @@ public partial class MainWindow : Window
     private byte _lightbarB;
     private readonly DispatcherTimer _inputTimer;
     private readonly DispatcherTimer _gamePulseTimer;
-    private bool _gameRunning, _fireTraining, _previousR2, _gameTriggerProfileCaptured;
+    private bool _gameRunning, _triggerRhythm, _previousR2, _gameTriggerProfileCaptured, _previousL3, _previousR3;
     private TriggerType.TriggerModes _gamePreviousTriggerMode;
     private int[] _gamePreviousTriggerValues = new int[7];
     private double _targetX = 330, _targetY = 190, _targetVx = 2.8, _targetVy = 1.9;
-    private double _aimX = 320, _aimY = 210, _fireProgress;
+    private double _aimX = 320, _aimY = 210, _pulseProgress;
     private int _gameScore, _gameMisses;
     private bool _micLedEnabled;
 
@@ -63,6 +65,7 @@ public partial class MainWindow : Window
         if (_controller?.Working != true)
         {
             InputTestStatus.Text = "Контроллер не подключён.";
+            DemoConnectionStatus.Text = "Ожидание DualSense";
             return;
         }
 
@@ -73,6 +76,15 @@ public partial class MainWindow : Window
         SetInput(InputShare, s.share); SetInput(InputOptions, s.options);
         SetInput(InputPS, s.ps); SetInput(InputTouch, s.touchBtn || s.trackPadTouch0.IsActive || s.trackPadTouch1.IsActive);
         SetInput(InputMic, s.micBtn);
+        if ((s.L3 && !_previousL3) || (s.R3 && !_previousR3))
+        {
+            _controller.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+            _controller.SetStandardRumble(95, 95);
+            _rumbleTimer.Stop();
+            _rumbleTimer.Start();
+        }
+        _previousL3 = s.L3;
+        _previousR3 = s.R3;
         SetInput(InputR1, s.R1); SetInput(InputR2, s.R2Btn || s.R2 > 20); SetInput(InputR3, s.R3);
         SetInput(InputTriangle, s.triangle); SetInput(InputCircle, s.circle);
         SetInput(InputCross, s.cross); SetInput(InputSquare, s.square);
@@ -84,6 +96,24 @@ public partial class MainWindow : Window
         MiniGameControllerModel.SetControllerState(s);
         TestControllerModel.SetControllerState(s);
 
+        Canvas.SetLeft(DemoLeftStickDot, 47 + (s.LX - 128) / 127.0 * 34);
+        Canvas.SetTop(DemoLeftStickDot, 47 + (s.LY - 128) / 127.0 * 34);
+        Canvas.SetLeft(DemoRightStickDot, 47 + (s.RX - 128) / 127.0 * 34);
+        Canvas.SetTop(DemoRightStickDot, 47 + (s.RY - 128) / 127.0 * 34);
+        DemoLeftStickPressScale.ScaleX = s.L3 ? 1.22 : 1.0;
+        DemoLeftStickPressScale.ScaleY = s.L3 ? 1.22 : 1.0;
+        DemoRightStickPressScale.ScaleX = s.R3 ? 1.22 : 1.0;
+        DemoRightStickPressScale.ScaleY = s.R3 ? 1.22 : 1.0;
+        DemoLeftStickValue.Text = $"X {s.LX} • Y {s.LY}";
+        DemoRightStickValue.Text = $"X {s.RX} • Y {s.RY}";
+        DemoL2Value.Text = $"{s.L2} / 255";
+        DemoR2Value.Text = $"{s.R2} / 255";
+        DemoL2Rotate.Angle = -15 + (s.L2 / 255.0) * 20;
+        DemoR2Rotate.Angle = -15 + (s.R2 / 255.0) * 20;
+        DemoL2Translate.Y = -(s.L2 / 255.0) * 6;
+        DemoR2Translate.Y = -(s.R2 / 255.0) * 6;
+        DemoConnectionStatus.Text = "DualSense подключён • входные данные поступают";
+
         if (_gameRunning)
         {
             var width = Math.Max(200, AimArena.ActualWidth);
@@ -92,7 +122,7 @@ public partial class MainWindow : Window
             _aimY = Math.Clamp((s.RY / 255.0) * height, 18, height - 18);
             UpdateAimGame(width, height);
             bool pressed = s.R2 > 40 || s.R2Btn;
-            if (pressed && !_previousR2) ShootAtTarget();
+            if (pressed && !_previousR2) RegisterTimingPress();
             _previousR2 = pressed;
         }
 
@@ -121,9 +151,9 @@ public partial class MainWindow : Window
     }
 
     private void StartAim_Click(object sender, RoutedEventArgs e) => StartGame(false);
-    private void StartFireTraining_Click(object sender, RoutedEventArgs e) => StartGame(true);
+    private void StartTriggerRhythm_Click(object sender, RoutedEventArgs e) => StartGame(true);
 
-    private void StartGame(bool fireTraining)
+    private void StartGame(bool triggerRhythm)
     {
         if (!EnsureConnected()) return;
         if (!_gameTriggerProfileCaptured)
@@ -134,24 +164,24 @@ public partial class MainWindow : Window
         }
 
         _gameRunning = true;
-        _fireTraining = fireTraining;
+        _triggerRhythm = triggerRhythm;
         _previousR2 = false;
         _gameScore = 0;
         _gameMisses = 0;
         _targetX = Math.Max(80, AimArena.ActualWidth * 0.55);
         _targetY = Math.Max(80, AimArena.ActualHeight * 0.45);
-        _targetVx = fireTraining ? 3.6 : 2.8;
-        _targetVy = fireTraining ? 2.7 : 1.9;
+        _targetVx = triggerRhythm ? 3.6 : 2.8;
+        _targetVy = triggerRhythm ? 2.7 : 1.9;
         GameScoreText.Text = "0";
-        GameMissText.Text = "Промахи: 0";
-        GameStatusText.Text = fireTraining
-            ? "Огненный импульс активен. Нажми R2 — волна появится синхронно с выстрелом."
-            : "AIM-тренировка активна. Наводи правым стиком и нажимай R2.";
-        GameHintText.Text = "Правый стик — прицел • R2 — выстрел";
-        var mode = fireTraining ? TriggerType.TriggerModes.Pulse_A : TriggerType.TriggerModes.Rigid;
-        var values = fireTraining ? new[] { 30, 190, 0, 0, 225, 0, 0 } : new[] { 0, 145, 0, 0, 0, 0, 0 };
+        GameMissText.Text = "Неточные нажатия: 0";
+        GameStatusText.Text = triggerRhythm
+            ? "Ритм-тест активен. Нажимай R2 в такт движущемуся маркеру."
+            : "Тест точности активен. Удерживай маркер внутри движущегося кольца и нажимай R2.";
+        GameHintText.Text = "Правый стик — маркер • R2 — зафиксировать момент";
+        var mode = triggerRhythm ? TriggerType.TriggerModes.Pulse_A : TriggerType.TriggerModes.Rigid;
+        var values = triggerRhythm ? new[] { 30, 190, 0, 0, 225, 0, 0 } : new[] { 0, 145, 0, 0, 0, 0, 0 };
         _controller!.SetRightTrigger(mode, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
-        FeedbackText.Text = "Игровой профиль применён к R2. После завершения предыдущие настройки триггеров восстановятся.";
+        FeedbackText.Text = "Тактильный профиль применён к R2. После завершения прежние настройки восстановятся.";
     }
 
     private void UpdateAimGame(double width, double height)
@@ -168,42 +198,42 @@ public partial class MainWindow : Window
         Canvas.SetTop(AimHorizontal, _aimY);
         Canvas.SetLeft(AimVertical, _aimX);
         Canvas.SetTop(AimVertical, _aimY - 14);
-        if (_fireProgress > 0)
+        if (_pulseProgress > 0)
         {
-            _fireProgress = Math.Min(1, _fireProgress + 0.12);
-            var size = 28 + _fireProgress * 150;
-            FireWave.Width = size;
-            FireWave.Height = size;
-            FireWave.Opacity = Math.Max(0, 1 - _fireProgress);
-            Canvas.SetLeft(FireWave, _aimX - size / 2);
-            Canvas.SetTop(FireWave, _aimY - size / 2);
-            if (_fireProgress >= 1) _fireProgress = 0;
+            _pulseProgress = Math.Min(1, _pulseProgress + 0.12);
+            var size = 28 + _pulseProgress * 150;
+            PulseWave.Width = size;
+            PulseWave.Height = size;
+            PulseWave.Opacity = Math.Max(0, 1 - _pulseProgress);
+            Canvas.SetLeft(PulseWave, _aimX - size / 2);
+            Canvas.SetTop(PulseWave, _aimY - size / 2);
+            if (_pulseProgress >= 1) _pulseProgress = 0;
         }
     }
 
-    private void ShootAtTarget()
+    private void RegisterTimingPress()
     {
         if (_controller?.Working != true) return;
-        _fireProgress = 0.01;
+        _pulseProgress = 0.01;
         double distance = Math.Sqrt(Math.Pow(_aimX - _targetX, 2) + Math.Pow(_aimY - _targetY, 2));
         bool hit = distance <= 43;
         if (hit)
         {
             _gameScore++;
-            GameStatusText.Text = "Попадание! Отличный выстрел.";
+            GameStatusText.Text = "Отлично! Ты поймал ритм маркера.";
             _targetX = Math.Clamp(_targetX + (_targetX < AimArena.ActualWidth / 2 ? 110 : -110), 40, Math.Max(40, AimArena.ActualWidth - 40));
             _targetY = Math.Clamp(_targetY + (_targetY < AimArena.ActualHeight / 2 ? 85 : -85), 40, Math.Max(40, AimArena.ActualHeight - 40));
             _controller.SetRightTrigger(TriggerType.TriggerModes.Pulse_A, 30, 220, 0, 0, 245, 0, 0);
-            _controller.SetStandardRumble(255, 255);
+            _controller.SetStandardRumble(160, 160);
         }
         else
         {
             _gameMisses++;
-            GameStatusText.Text = "Промах. Попробуй скорректировать прицел.";
+            GameStatusText.Text = "Мимо маркера. Попробуй ещё раз.";
             _controller.SetStandardRumble(90, 130);
         }
         GameScoreText.Text = _gameScore.ToString();
-        GameMissText.Text = $"Промахи: {_gameMisses}";
+        GameMissText.Text = $"Неточные нажатия: {_gameMisses}";
         _gamePulseTimer.Stop();
         _gamePulseTimer.Start();
     }
@@ -213,10 +243,10 @@ public partial class MainWindow : Window
     private void StopGameEffects(bool restoreTrigger)
     {
         _gameRunning = false;
-        _fireTraining = false;
+        _triggerRhythm = false;
         _previousR2 = false;
-        _fireProgress = 0;
-        if (FireWave is not null) FireWave.Opacity = 0;
+        _pulseProgress = 0;
+        if (PulseWave is not null) PulseWave.Opacity = 0;
         _gamePulseTimer?.Stop();
         if (_controller?.Working == true)
         {
@@ -420,6 +450,82 @@ public partial class MainWindow : Window
         if (_controller?.Working == true)
             try { _controller.SetStandardRumble(0, 0); FeedbackText.Text = "Оба мотора остановлены."; }
             catch (Exception ex) { FeedbackText.Text = ex.Message; }
+    }
+
+
+    private void DemoHaptics_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        try
+        {
+            _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+            _controller.SetStandardRumble(145, 190);
+            _rumbleTimer.Stop();
+            _rumbleTimer.Start();
+            AnimateHapticWave(DemoWave1, DemoWave1Scale, 0);
+            AnimateHapticWave(DemoWave2, DemoWave2Scale, 140);
+            AnimateHapticWave(DemoWave3, DemoWave3Scale, 280);
+            DemoHapticsStatus.Text = "Импульс отправлен • 650 мс";
+            FeedbackText.Text = "Тест тактильной отдачи запущен.";
+        }
+        catch (Exception ex) { DemoHapticsStatus.Text = "Ошибка: " + ex.Message; }
+    }
+
+    private static void AnimateHapticWave(Ellipse wave, ScaleTransform scale, int delayMs)
+    {
+        var duration = new Duration(TimeSpan.FromMilliseconds(780));
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.3, 1.75, duration) { BeginTime = TimeSpan.FromMilliseconds(delayMs) });
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.3, 1.75, duration) { BeginTime = TimeSpan.FromMilliseconds(delayMs) });
+        wave.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.78, 0, duration) { BeginTime = TimeSpan.FromMilliseconds(delayMs) });
+    }
+
+    private void DemoStickHaptics_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        try
+        {
+            _controller!.SetVibrationType(Vibrations.VibrationType.Standard_Rumble);
+            _controller.SetStandardRumble(105, 105);
+            _rumbleTimer.Stop();
+            _rumbleTimer.Start();
+            DemoHapticsStatus.Text = "Подтверждение нажатия стика";
+            AnimateHapticWave(DemoWave1, DemoWave1Scale, 0);
+            AnimateHapticWave(DemoWave2, DemoWave2Scale, 100);
+        }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось выполнить тест стиков: " + ex.Message; }
+    }
+
+    private void DemoTrigger_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureConnected()) return;
+        try
+        {
+            var values = new[] { 0, 65, 95, 125, 155, 185, 210 };
+            _controller!.SetLeftTrigger(TriggerType.TriggerModes.Rigid, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            _controller.SetRightTrigger(TriggerType.TriggerModes.Rigid, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+            _activeTriggerMode = TriggerType.TriggerModes.Rigid;
+            _activeTriggerValues = values.ToArray();
+            var duration = new Duration(TimeSpan.FromMilliseconds(420));
+            DemoL2Rotate.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(-15, 7, duration) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
+            DemoR2Rotate.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(-15, 7, duration) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
+            DemoL2Translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -7, duration) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
+            DemoR2Translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -7, duration) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) });
+            FeedbackText.Text = "Тест сопротивления применён к L2 и R2. Нажми курки, чтобы почувствовать изменение усилия.";
+        }
+        catch (Exception ex) { FeedbackText.Text = "Не удалось запустить тест триггеров: " + ex.Message; }
+    }
+
+    private void DemoReset_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controller?.Working != true) return;
+        StopRumble();
+        ApplyTrigger(TriggerType.TriggerModes.Off, new int[7], "Тестовые эффекты отключены.");
+        DemoL2Rotate.BeginAnimation(RotateTransform.AngleProperty, null);
+        DemoR2Rotate.BeginAnimation(RotateTransform.AngleProperty, null);
+        DemoL2Translate.BeginAnimation(TranslateTransform.YProperty, null);
+        DemoR2Translate.BeginAnimation(TranslateTransform.YProperty, null);
+        DemoL2Rotate.Angle = -15; DemoR2Rotate.Angle = -15;
+        DemoL2Translate.Y = 0; DemoR2Translate.Y = 0;
     }
 
     private void TriggerStrengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

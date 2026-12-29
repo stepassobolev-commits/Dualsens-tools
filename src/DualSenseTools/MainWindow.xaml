@@ -13,10 +13,17 @@
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#FF111B2B"/><Setter Property="CornerRadius" Value="18"/><Setter Property="Padding" Value="20"/><Setter Property="BorderBrush" Value="#FF263B5A"/><Setter Property="BorderThickness" Value="1"/></Style>
   <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="Foreground" Value="#FF79A9FF"/><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="Bold"/></Style>
   <Style x:Key="SubTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,7,0,8"/></Style>
-  <Style TargetType="Button"><Setter Property="Padding" Value="15,10"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Background" Value="#FF1D3150"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="{x:Type Button}">
+   <Setter Property="Padding" Value="14,10"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Background" Value="#FF1B2A40"/><Setter Property="Foreground" Value="#FFEAF1FC"/><Setter Property="BorderBrush" Value="#FF30445F"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type Button}"><Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" SnapsToDevicePixels="True"><ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Background" Value="#FF263B58"/><Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#FF496A93"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonSurface" Property="Background" Value="#FF142238"/><Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#FF3A5D87"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="TabControl"><Setter Property="Background" Value="#FF080D18"/><Setter Property="BorderBrush" Value="#FF080D18"/><Setter Property="Padding" Value="0"/></Style>
-  <Style x:Key="PsTabItem" TargetType="TabItem"><Setter Property="Width" Value="174"/><Setter Property="Height" Value="54"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="16,12"/><Setter Property="Foreground" Value="#FF9AABC5"/><Setter Property="Background" Value="#FF111B2B"/><Setter Property="BorderBrush" Value="#FF263B5A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Left"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF1C3760"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#FF4D91FF"/><Setter Property="Foreground" Value="#FFFFFFFF"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF20324C"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-  <Style TargetType="ComboBox"><Setter Property="Background" Value="#FF17243A"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/><Setter Property="Padding" Value="9,7"/></Style>
+  <Style x:Key="PsTabItem" TargetType="TabItem"><Setter Property="Width" Value="174"/><Setter Property="Height" Value="54"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="16,12"/><Setter Property="Foreground" Value="#FF9AABC5"/><Setter Property="Background" Value="#FF111B2B"/><Setter Property="BorderBrush" Value="#FF263B5A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Left"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF172B45"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#FF416A9B"/><Setter Property="Foreground" Value="#FFFFFFFF"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#FF1A2B42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="{x:Type ComboBox}">
+   <Setter Property="Foreground" Value="#FFEAF1FC"/><Setter Property="Background" Value="#FF121E30"/><Setter Property="BorderBrush" Value="#FF344B6A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="11,8"/><Setter Property="MinHeight" Value="40"/><Setter Property="SnapsToDevicePixels" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ComboBox}"><Grid><Border x:Name="ComboSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9"><Grid><ContentPresenter x:Name="SelectionPresenter" Margin="11,0,36,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" Width="34"><ToggleButton.Template><ControlTemplate TargetType="{x:Type ToggleButton}"><Border Background="Transparent"><Path Data="M 0 0 L 4 4 L 8 0" Stroke="#FF9FB5D2" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton></Grid></Border><Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"><Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="280" Background="#FF101A2A" BorderBrush="#FF344B6A" BorderThickness="1" CornerRadius="10" Padding="5"><ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border></Popup></Grid><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="#FF4A668D"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="#FF5B82B8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ComboSurface" Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="{x:Type ComboBoxItem}"><Setter Property="Foreground" Value="#FFE6EDF8"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="11,9"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ComboBoxItem}"><Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="#FF1D304A"/><Setter Property="Foreground" Value="#FFFFFFFF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="#FF233D60"/><Setter Property="Foreground" Value="#FFFFFFFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ItemSurface" Property="Opacity" Value="0.4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
   <Style TargetType="Slider"><Setter Property="Margin" Value="0,8,0,8"/></Style>
   <Style TargetType="TextBox"><Setter Property="Background" Value="#FF0B1422"/><Setter Property="Foreground" Value="#FFF5F8FF"/><Setter Property="BorderBrush" Value="#FF355783"/></Style>
  </Window.Resources>
@@ -43,6 +50,105 @@
    </Grid>
   </Border>
   <TabControl Grid.Row="2" TabStripPlacement="Left" ItemContainerStyle="{StaticResource PsTabItem}" Background="#FF080D18" BorderBrush="#FF080D18" Foreground="#FFF5F8FF">
+   <TabItem Header="Демонстрация" Background="#FF121A2A">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="16">
+      <StackPanel Margin="4,0,4,16">
+       <TextBlock Text="DUALSENSE EXPERIENCE" Style="{StaticResource SectionTitle}"/>
+       <TextBlock Text="Почувствуй каждую функцию" Style="{StaticResource SubTitle}" FontSize="26"/>
+       <TextBlock Text="Интерактивная проверка стиков, адаптивных триггеров и тактильной отдачи. Движения стиков и нажатия триггеров отображаются в реальном времени." Foreground="#FF9AAAC5" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="1.08*"/><ColumnDefinition Width="1.08*"/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
+       <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
+        <StackPanel>
+         <TextBlock Text="01 / АНАЛОГОВЫЕ СТИКИ" Style="{StaticResource SectionTitle}"/>
+         <TextBlock Text="Проверка движения" Style="{StaticResource SubTitle}"/>
+         <Grid Margin="0,12,0,6">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+           <Canvas Width="110" Height="110">
+            <Ellipse Width="92" Height="92" Canvas.Left="9" Canvas.Top="9" Stroke="#FF344B6A" StrokeThickness="2" Fill="#FF0B1422"/>
+            <Ellipse Width="60" Height="60" Canvas.Left="25" Canvas.Top="25" Stroke="#FF263A54" StrokeDashArray="2 3"/>
+            <Line X1="55" Y1="12" X2="55" Y2="98" Stroke="#FF263A54"/><Line X1="12" Y1="55" X2="98" Y2="55" Stroke="#FF263A54"/>
+            <Ellipse x:Name="DemoLeftStickDot" Width="16" Height="16" Canvas.Left="47" Canvas.Top="47" Fill="#FF72A8FF" Stroke="#FFDDEAFF" StrokeThickness="1" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DemoLeftStickPressScale" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+           </Canvas>
+           <TextBlock Text="ЛЕВЫЙ" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/>
+           <TextBlock x:Name="DemoLeftStickValue" Text="X 128 • Y 128" Foreground="#FFB7C7DC" FontSize="11" Margin="0,4,0,0"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+           <Canvas Width="110" Height="110">
+            <Ellipse Width="92" Height="92" Canvas.Left="9" Canvas.Top="9" Stroke="#FF344B6A" StrokeThickness="2" Fill="#FF0B1422"/>
+            <Ellipse Width="60" Height="60" Canvas.Left="25" Canvas.Top="25" Stroke="#FF263A54" StrokeDashArray="2 3"/>
+            <Line X1="55" Y1="12" X2="55" Y2="98" Stroke="#FF263A54"/><Line X1="12" Y1="55" X2="98" Y2="55" Stroke="#FF263A54"/>
+            <Ellipse x:Name="DemoRightStickDot" Width="16" Height="16" Canvas.Left="47" Canvas.Top="47" Fill="#FF72A8FF" Stroke="#FFDDEAFF" StrokeThickness="1" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DemoRightStickPressScale" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
+           </Canvas>
+           <TextBlock Text="ПРАВЫЙ" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/>
+           <TextBlock x:Name="DemoRightStickValue" Text="X 128 • Y 128" Foreground="#FFB7C7DC" FontSize="11" Margin="0,4,0,0"/>
+          </StackPanel>
+         </Grid>
+         <TextBlock Text="Нажми L3 или R3 для короткого тактильного подтверждения." Foreground="#FF8194B0" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,12"/>
+         <Button Tag="NeedsController" Content="Проверить нажатие стика" Click="DemoStickHaptics_Click" Background="#FF24436C"/>
+        </StackPanel>
+       </Border>
+       <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,10,0">
+        <StackPanel>
+         <TextBlock Text="02 / ADAPTIVE TRIGGERS" Style="{StaticResource SectionTitle}"/>
+         <TextBlock Text="Сопротивление курков" Style="{StaticResource SubTitle}"/>
+         <TextBlock Text="Нажимай L2 и R2 — визуализация покажет ход каждого курка. Кнопка ниже включает тестовый профиль сопротивления." Foreground="#FF9AAAC5" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+         <Grid Margin="0,4,0,4">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+           <Canvas Width="126" Height="94">
+            <Rectangle Width="112" Height="16" RadiusX="8" RadiusY="8" Canvas.Left="7" Canvas.Top="56" Fill="#FF263A54"/>
+            <Ellipse Width="18" Height="18" Canvas.Left="3" Canvas.Top="55" Fill="#FF4D6C92"/>
+            <Border x:Name="DemoL2Lever" Width="92" Height="13" CornerRadius="6" Background="#FFB7C8DF" Canvas.Left="17" Canvas.Top="57" RenderTransformOrigin="0.08,0.5">
+             <Border.RenderTransform><TransformGroup><RotateTransform x:Name="DemoL2Rotate" Angle="-15"/><TranslateTransform x:Name="DemoL2Translate" Y="0"/></TransformGroup></Border.RenderTransform>
+            </Border>
+            <Ellipse Width="15" Height="15" Canvas.Left="7" Canvas.Top="56" Fill="#FF72A8FF"/>
+           </Canvas>
+           <TextBlock Text="L2" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/>
+           <TextBlock x:Name="DemoL2Value" Text="0 / 255" Foreground="#FFB7C7DC" FontSize="11" Margin="0,4,0,0"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+           <Canvas Width="126" Height="94">
+            <Rectangle Width="112" Height="16" RadiusX="8" RadiusY="8" Canvas.Left="7" Canvas.Top="56" Fill="#FF263A54"/>
+            <Ellipse Width="18" Height="18" Canvas.Left="3" Canvas.Top="55" Fill="#FF4D6C92"/>
+            <Border x:Name="DemoR2Lever" Width="92" Height="13" CornerRadius="6" Background="#FFB7C8DF" Canvas.Left="17" Canvas.Top="57" RenderTransformOrigin="0.08,0.5">
+             <Border.RenderTransform><TransformGroup><RotateTransform x:Name="DemoR2Rotate" Angle="-15"/><TranslateTransform x:Name="DemoR2Translate" Y="0"/></TransformGroup></Border.RenderTransform>
+            </Border>
+            <Ellipse Width="15" Height="15" Canvas.Left="7" Canvas.Top="56" Fill="#FF72A8FF"/>
+           </Canvas>
+           <TextBlock Text="R2" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/>
+           <TextBlock x:Name="DemoR2Value" Text="0 / 255" Foreground="#FFB7C7DC" FontSize="11" Margin="0,4,0,0"/>
+          </StackPanel>
+         </Grid>
+         <Button Tag="NeedsController" Content="Запустить тест сопротивления" Click="DemoTrigger_Click" Background="#FF24436C"/>
+         <Button Tag="NeedsController" Content="Сбросить триггеры" Click="DemoReset_Click"/>
+        </StackPanel>
+       </Border>
+       <Border Grid.Column="2" Style="{StaticResource Card}">
+        <StackPanel>
+         <TextBlock Text="03 / HAPTIC FEEDBACK" Style="{StaticResource SectionTitle}"/>
+         <TextBlock Text="Тактильная отдача" Style="{StaticResource SubTitle}"/>
+         <TextBlock Text="Короткий импульс на обоих каналах. Волны на экране показывают силу и затухание вибрации." Foreground="#FF9AAAC5" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+         <Canvas Width="190" Height="145" HorizontalAlignment="Center">
+          <Ellipse x:Name="DemoWave1" Width="66" Height="66" Canvas.Left="62" Canvas.Top="38" Stroke="#FF6FA8FF" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DemoWave1Scale" ScaleX="0.3" ScaleY="0.3"/></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="DemoWave2" Width="66" Height="66" Canvas.Left="62" Canvas.Top="38" Stroke="#FF4B86DB" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DemoWave2Scale" ScaleX="0.3" ScaleY="0.3"/></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="DemoWave3" Width="66" Height="66" Canvas.Left="62" Canvas.Top="38" Stroke="#FF355B91" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DemoWave3Scale" ScaleX="0.3" ScaleY="0.3"/></Ellipse.RenderTransform></Ellipse>
+          <Ellipse Width="30" Height="30" Canvas.Left="80" Canvas.Top="56" Fill="#FF284B78" Stroke="#FF8AB8FF" StrokeThickness="1.5"/>
+         </Canvas>
+         <TextBlock x:Name="DemoHapticsStatus" Text="Готов к тесту" Foreground="#FFB7C7DC" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+         <Button Tag="NeedsController" Content="Проверить вибрацию" Click="DemoHaptics_Click" Background="#FF24436C"/>
+        </StackPanel>
+       </Border>
+      </Grid>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="ГОТОВНОСТЬ КОНТРОЛЛЕРА" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="DemoConnectionStatus" Text="Ожидание DualSense" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/><TextBlock Text="Все три демонстрации используют реальный ввод и команды контроллера. Визуальные анимации служат наглядной индикацией." Foreground="#FF8194B0" FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap"/></StackPanel><Button Grid.Column="1" Content="Запустить вибротест" Tag="NeedsController" Click="DemoHaptics_Click" VerticalAlignment="Center" Background="#FF24436C"/></Grid>
+      </Border>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
    <TabItem Header="Управление" Background="#FF121A2A">
     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
    <Grid>
@@ -193,8 +299,8 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <StackPanel Margin="8,4,8,14">
          <TextBlock Text="ТРЕНИРОВКА РЕАКЦИИ И ADAPTIVE TRIGGERS" Style="{StaticResource SectionTitle}"/>
-         <TextBlock Text="AIM-арена" Style="{StaticResource SubTitle}" FontSize="24"/>
-         <TextBlock Text="Наводи прицел правым стиком. Нажми R2, чтобы выстрелить. Попадание вызывает отдачу DualSense; удержание триггера ощущается через адаптивное сопротивление." Foreground="#FF9AAAC5" TextWrapping="Wrap"/>
+         <TextBlock Text="Тест точности стика" Style="{StaticResource SubTitle}" FontSize="24"/>
+         <TextBlock Text="Удерживай движущийся маркер внутри кольца правым стиком. Нажимай R2 в нужный момент, чтобы зафиксировать результат и проверить тактильный отклик." Foreground="#FF9AAAC5" TextWrapping="Wrap"/>
         </StackPanel>
         <Grid Grid.Row="1">
          <Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -204,8 +310,8 @@
            <Ellipse x:Name="TargetInner" Width="24" Height="24" Fill="#FFFF6938"/>
            <Line x:Name="AimHorizontal" X1="0" Y1="0" X2="28" Y2="0" Stroke="#FF70E7FF" StrokeThickness="2"/>
            <Line x:Name="AimVertical" X1="0" Y1="0" X2="0" Y2="28" Stroke="#FF70E7FF" StrokeThickness="2"/>
-           <Ellipse x:Name="FireWave" Width="30" Height="30" Stroke="#FFFF8A35" StrokeThickness="5" Fill="#33FF4B19" Opacity="0"/>
-           <TextBlock Text="R2 • FIRE" Foreground="#FF7487A8" FontSize="11" Canvas.Left="14" Canvas.Top="14"/>
+           <Ellipse x:Name="PulseWave" Width="30" Height="30" Stroke="#FFFF8A35" StrokeThickness="5" Fill="#33FF4B19" Opacity="0"/>
+           <TextBlock Text="R2 • TAP" Foreground="#FF7487A8" FontSize="11" Canvas.Left="14" Canvas.Top="14"/>
           </Canvas>
          </Border>
          <StackPanel Grid.Column="1">
@@ -213,8 +319,8 @@
           <Border Style="{StaticResource Card}" Margin="0,0,0,10">
            <StackPanel>
             <TextBlock Text="РЕЖИМЫ" Style="{StaticResource SectionTitle}"/>
-            <Button Tag="NeedsController" Content="Запустить AIM-тренировку" Click="StartAim_Click" Background="#FF315DA8"/>
-            <Button Tag="NeedsController" Content="Запустить огненный импульс" Click="StartFireTraining_Click" Background="#FF9A4A25"/>
+            <Button Tag="NeedsController" Content="Запустить тест точности стика" Click="StartAim_Click" Background="#FF315DA8"/>
+            <Button Tag="NeedsController" Content="Запустить ритм-тест L2 / R2" Click="StartTriggerRhythm_Click" Background="#FF9A4A25"/>
             <Button Tag="NeedsController" Content="Завершить тренировку" Click="StopGame_Click"/>
             <TextBlock x:Name="GameStatusText" Text="Подключи DualSense и запусти режим." Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,8,0,0"/>
            </StackPanel>
@@ -223,17 +329,17 @@
            <StackPanel>
             <TextBlock Text="РЕЗУЛЬТАТ" Style="{StaticResource SectionTitle}"/>
             <TextBlock x:Name="GameScoreText" Text="0" FontSize="34" FontWeight="Bold" Foreground="#FF8CCBFF"/>
-            <TextBlock Text="ПОПАДАНИЯ" Foreground="#FF9AAAC5" FontSize="10"/>
-            <TextBlock x:Name="GameMissText" Text="Промахи: 0" Foreground="#FF9AAAC5" Margin="0,8,0,0"/>
-            <TextBlock x:Name="GameHintText" Text="Правый стик — прицел • R2 — выстрел" Foreground="#FF7487A8" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <TextBlock Text="ТОЧНЫЕ НАЖАТИЯ" Foreground="#FF9AAAC5" FontSize="10"/>
+            <TextBlock x:Name="GameMissText" Text="Неточные нажатия: 0" Foreground="#FF9AAAC5" Margin="0,8,0,0"/>
+            <TextBlock x:Name="GameHintText" Text="Правый стик — маркер • R2 — зафиксировать момент" Foreground="#FF7487A8" TextWrapping="Wrap" Margin="0,10,0,0"/>
            </StackPanel>
           </Border>
           <Border Style="{StaticResource Card}">
            <StackPanel>
             <TextBlock Text="ОЩУЩЕНИЯ DUALSENSE" Style="{StaticResource SectionTitle}"/>
             <TextBlock Text="• Сопротивление R2 при наведении" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,7,0,0"/>
-            <TextBlock Text="• Короткая виброотдача при выстреле" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
-            <TextBlock Text="• Огненная волна синхронно с нажатием" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <TextBlock Text="• Короткий тактильный отклик при нажатии" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <TextBlock Text="• Импульсная волна синхронно с нажатием" Foreground="#FF9AAAC5" TextWrapping="Wrap" Margin="0,5,0,0"/>
            </StackPanel>
           </Border>
          </StackPanel>

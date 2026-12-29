@@ -46,33 +46,33 @@ jobs:
       - name: Save installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DualSense-tools-Setup-0.6.2
-          path: publish/DualSense-tools-Setup-0.6.2.exe
+          name: DualSense-tools-Setup-0.6.3
+          path: publish/DualSense-tools-Setup-0.6.3.exe
           if-no-files-found: error
           retention-days: 30
-      - name: Point v0.6.2 tag at this source commit
+      - name: Point v0.6.3 tag at this source commit
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
-          git tag --force v0.6.2 $env:GITHUB_SHA
-          git push --force origin refs/tags/v0.6.2
+          git tag --force v0.6.3 $env:GITHUB_SHA
+          git push --force origin refs/tags/v0.6.3
       - name: Publish GitHub release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.2
+          tag_name: v0.6.3
           target_commitish: main
-          name: DualSense tools 0.6.2
+          name: DualSense tools 0.6.3
           body: |
-            DualSense tools 0.6.2 — Windows 10/11 x64.
+            DualSense tools 0.6.3 — Windows 10/11 x64.
 
-            This release adds the missing HID input-reading worker, so button, stick and motion state
-            is received continuously. It also introduces PlayStation-inspired left navigation,
-            configurable adaptive-trigger profiles with independent L2/R2 selection, and corrected
-            native GLB axis mapping. Physical controller testing is still required for final validation.
+            This release adds a dedicated controller demonstration center with live stick visualization,
+            adaptive-trigger resistance testing and animated haptic feedback. Dropdowns and buttons
+            have clearer dark styling with reduced glare. L3/R3 presses now provide haptic confirmation.
+            Physical controller testing is still required for final validation.
 
             The bundled model is credited to AHarmlessPotato on Sketchfab and redistributed under CC BY 4.0.
             Bluetooth audio remains experimental and requires validation on physical hardware.
-          files: publish/DualSense-tools-Setup-0.6.2.exe
+          files: publish/DualSense-tools-Setup-0.6.3.exe
           fail_on_unmatched_files: true
           make_latest: true
