@@ -274,8 +274,8 @@ public partial class MainWindow : Window
     {
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         var files = (string[])e.Data.GetData(DataFormats.FileDrop);
-        var installer = files.FirstOrDefault(p => Path.GetFileName(p).StartsWith("DualSense-tools-Setup-", StringComparison.OrdinalIgnoreCase)
-            && Path.GetExtension(p).Equals(".exe", StringComparison.OrdinalIgnoreCase));
+        var installer = files.FirstOrDefault(p => System.IO.Path.GetFileName(p).StartsWith("DualSense-tools-Setup-", StringComparison.OrdinalIgnoreCase)
+            && System.IO.Path.GetExtension(p).Equals(".exe", StringComparison.OrdinalIgnoreCase));
         if (installer is null)
         {
             MessageBox.Show(this, "Перетащи сюда установщик DualSense-tools-Setup-*.exe.", "Обновление", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -943,7 +943,7 @@ internal static class HapticToneGenerator
     public static string ConvertMp3ToHapticWav(string sourcePath)
     {
         if (!File.Exists(sourcePath)) throw new FileNotFoundException("MP3-файл не найден.", sourcePath);
-        var outputPath = Path.Combine(Path.GetTempPath(), "DualSenseTools-MP3-" + Guid.NewGuid().ToString("N") + ".wav");
+        var outputPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DualSenseTools-MP3-" + Guid.NewGuid().ToString("N") + ".wav");
         using var reader = new Mp3FileReader(sourcePath);
         ISampleProvider samples = reader.ToSampleProvider();
         if (samples.WaveFormat.Channels == 1) samples = new MonoToStereoSampleProvider(samples);
@@ -965,7 +965,7 @@ internal static class HapticToneGenerator
             "alarm" => new[] { (880d, 0.18), (660d, 0.18), (880d, 0.18), (660d, 0.18), (1046d, 0.32) },
             _ => new[] { (523.25d, 0.20), (659.25d, 0.20), (783.99d, 0.20), (1046.5d, 0.38), (783.99d, 0.20), (1046.5d, 0.38) }
         };
-        var path = Path.Combine(Path.GetTempPath(), "DualSenseTools-" + melody + ".wav");
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DualSenseTools-" + melody + ".wav");
         using var stream = File.Create(path);
         using var writer = new BinaryWriter(stream);
         int totalSamples = notes.Sum(n => (int)(n.Item2 * SampleRate + 0.08 * SampleRate));
